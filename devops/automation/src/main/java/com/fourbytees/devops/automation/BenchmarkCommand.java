@@ -226,6 +226,9 @@ public final class BenchmarkCommand {
             // Ensure Nginx/Consul gateway has converged before equivalence verification & timed search windows
             http.waitForGatewaySearch(gatewayUrl, searchQueries.get(0), Duration.ofSeconds(20), 1_000L);
 
+            // Wait until every search replica behind Nginx round-robin serves the latest probed book
+            waitForAllSearchReplicas(http, gatewayUrl, freshnessCursor - 1, 8, freshnessTimeoutSeconds);
+
             // Verify search equivalence across all benchmark queries before timed load windows (Priority 2)
             EquivalenceVerification verification = verifySearchEquivalence(
                     http, gatewayUrl, searchQueries, bookIdStart, freshnessCursor - 1);
@@ -394,6 +397,26 @@ public final class BenchmarkCommand {
         return new FreshnessOutcome(null, last == null ? null : last.status(),
                 last == null ? "" : last.header("X-Worker-Id"),
                 last == null ? "" : last.header("X-Served-Version"));
+    }
+
+    private static void waitForAllSearchReplicas(DevopsHttp http, String gatewayUrl, int bookId,
+                                                 int requiredConsecutiveHits, int timeoutSeconds) throws Exception {
+        String query = DeterministicCorpusGenerator.uniqueTermFor(bookId);
+        String url = DevopsHttp.stripTrailingSlash(gatewayUrl) + "/search?q=" + DevopsHttp.encodeParam(query);
+        long deadline = System.nanoTime() + Duration.ofSeconds(timeoutSeconds).toNanos();
+        int consecutiveHits = 0;
+        while (System.nanoTime() < deadline) {
+            DevopsHttp.Response res = http.get(url, Duration.ofSeconds(5));
+            if (Integer.valueOf(200).equals(res.status()) && resultContainsBook(res, bookId)) {
+                if (++consecutiveHits >= requiredConsecutiveHits) {
+                    return;
+                }
+                Thread.sleep(25);
+            } else {
+                consecutiveHits = 0;
+                Thread.sleep(200);
+            }
+        }
     }
 
     static EquivalenceVerification verifySearchEquivalence(DevopsHttp http, String gatewayUrl,
