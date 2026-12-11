@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public final class ConsulServiceRegistrar {
     static final Duration DEFAULT_REQUEST_TIMEOUT = Duration.ofSeconds(5);
@@ -40,12 +41,14 @@ public final class ConsulServiceRegistrar {
 
     ConsulServiceRegistrar(String consulHost, int consulPort, String serviceName, String serviceId,
                            String advertiseHost, int advertisePort, HttpClient httpClient, Duration requestTimeout) {
-        this.baseUrl = "http://" + consulHost + ":" + consulPort;
-        this.serviceName = serviceName;
-        this.serviceId = serviceId;
-        this.advertiseHost = advertiseHost;
-        this.advertisePort = advertisePort;
-        this.httpClient = httpClient;
+        String cleanConsulHost = requireNonBlank(consulHost, "consulHost");
+        int validConsulPort = requireValidPort(consulPort, "consulPort");
+        this.baseUrl = "http://" + cleanConsulHost + ":" + validConsulPort;
+        this.serviceName = requireNonBlank(serviceName, "serviceName");
+        this.serviceId = requireNonBlank(serviceId, "serviceId");
+        this.advertiseHost = requireNonBlank(advertiseHost, "advertiseHost");
+        this.advertisePort = requireValidPort(advertisePort, "advertisePort");
+        this.httpClient = Objects.requireNonNull(httpClient, "Consul HttpClient must not be null");
         if (requestTimeout == null || requestTimeout.isZero() || requestTimeout.isNegative()) {
             throw new IllegalArgumentException("Consul request timeout must be positive");
         }
@@ -70,7 +73,7 @@ public final class ConsulServiceRegistrar {
                 .timeout(requestTimeout)
                 .header("Content-Type", "application/json")
                 .PUT(HttpRequest.BodyPublishers.ofString(gson.toJson(payload)))
-                .build(), "register");
+                .build(), "register", false);
     }
 
     public void deregister() {
@@ -78,14 +81,18 @@ public final class ConsulServiceRegistrar {
         send(HttpRequest.newBuilder(URI.create(baseUrl + "/v1/agent/service/deregister/" + encodedId))
                 .timeout(requestTimeout)
                 .PUT(HttpRequest.BodyPublishers.noBody())
-                .build(), "deregister");
+                .build(), "deregister", true);
     }
 
-    private void send(HttpRequest request, String operation) {
+    private void send(HttpRequest request, String operation, boolean allowNotFound) {
         try {
             HttpResponse<Void> response = DeadlineHttpClient.sendDiscarding(httpClient, request, requestTimeout);
-            if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IllegalStateException("Consul " + operation + " returned HTTP " + response.statusCode());
+            int code = response.statusCode();
+            if (allowNotFound && code == 404) {
+                return;
+            }
+            if (code < 200 || code >= 300) {
+                throw new IllegalStateException("Consul " + operation + " returned HTTP " + code);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -93,5 +100,19 @@ public final class ConsulServiceRegistrar {
         } catch (IOException e) {
             throw new IllegalStateException("Could not " + operation + " service in Consul", e);
         }
+    }
+
+    private static String requireNonBlank(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("Consul " + fieldName + " must not be null or blank");
+        }
+        return value.trim();
+    }
+
+    private static int requireValidPort(int port, String fieldName) {
+        if (port < 1 || port > 65_535) {
+            throw new IllegalArgumentException("Consul " + fieldName + " must be in 1..65535, got " + port);
+        }
+        return port;
     }
 }

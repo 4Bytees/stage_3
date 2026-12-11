@@ -22,10 +22,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+
 
 class IngestionHandlersTest {
     private final Gson gson = new Gson();
@@ -151,6 +155,76 @@ class IngestionHandlersTest {
             HttpResponse<String> statusResp = get(app.port(), "/ingest/status/1");
             assertEquals(503, statusResp.statusCode(), statusResp.body());
             assertFalse(statusResp.body().contains("disk-secret-path"));
+        } finally {
+            app.stop();
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void waitModeReturns200WhenCrawlCompletesDuringFinalSleepAndSkipsHttpPublishWhileClaimed() throws Exception {
+        // Arrange
+        InMemoryCoordination coord = new InMemoryCoordination();
+        DocumentStore documents = new KvDocumentStore(coord.<Integer, DocumentRecord>map("documents"), "test");
+        CrawlTaskQueue queue = new CrawlTaskQueue(coord.map(SystemConstants.MAP_CRAWL_TASKS), 60_000, 3);
+        AtomicInteger brokerCalls = new AtomicInteger();
+        OutboxService outbox = new OutboxService(
+                documents, coord.map(SystemConstants.MAP_BOOK_STATE),
+                coord.keyedLock(SystemConstants.LOCKS_PUBLISH),
+                (q, payload, persistent) -> brokerCalls.incrementAndGet());
+
+        Javalin app = startApp(new IngestionHandlers(queue, documents, outbox, () -> true));
+        try {
+            // Case 1: wait=20ms expires during the 100ms poll sleep, after worker stores & publishes
+            java.util.concurrent.atomic.AtomicReference<Throwable> workerError =
+                    new java.util.concurrent.atomic.AtomicReference<>();
+            Thread fastFinisher = new Thread(() -> {
+                try {
+                    long claimDeadline = System.currentTimeMillis() + 2_000;
+                    CrawlTask task = null;
+                    while (task == null && System.currentTimeMillis() < claimDeadline) {
+                        task = queue.claimNext("node-1").orElse(null);
+                        if (task == null) {
+                            Thread.sleep(5);
+                        }
+                    }
+                    if (task == null) {
+                        throw new IllegalStateException("Task 21 was never enqueued within 2s");
+                    }
+                    Thread.sleep(25);
+                    documents.saveIfAbsent(21, "h", "b", "node-1");
+                    outbox.publish(21);
+                    queue.complete(task);
+                } catch (Throwable t) {
+                    workerError.set(t);
+                }
+            });
+            fastFinisher.start();
+
+            // Act 1
+            HttpResponse<String> boundaryResp = post(app.port(), "/ingest/21?wait=20");
+            fastFinisher.join(2_000);
+
+            // Assert 1
+            assertNull(workerError.get(), "Background finisher failed");
+            assertEquals(200, boundaryResp.statusCode(), boundaryResp.body());
+
+            Map<String, Object> boundaryJson = gson.fromJson(boundaryResp.body(), Map.class);
+            assertEquals("downloaded", boundaryJson.get("status"));
+            assertEquals(Boolean.TRUE, boundaryJson.get("published"));
+
+            // Case 2: task stays CLAIMED with stored doc while crawler hasn't published yet -> HTTP thread must not contend on outbox
+            brokerCalls.set(0);
+            queue.enqueue(22);
+            queue.claimNext("node-2").orElseThrow();
+            documents.saveIfAbsent(22, "h", "b", "node-2");
+
+            // Act 2
+            HttpResponse<String> claimedResp = post(app.port(), "/ingest/22?wait=30");
+
+            // Assert 2
+            assertEquals(503, claimedResp.statusCode(), claimedResp.body());
+            assertEquals(0, brokerCalls.get(), "HTTP wait thread must not call outbox.publish while task is still CLAIMED");
         } finally {
             app.stop();
         }

@@ -120,4 +120,97 @@ class SnapshotSyncServiceTest {
             server.stop(0);
         }
     }
+
+    @Test
+    void rejectsNonSqlitePayloadWhenSha256UnavailableAndPreservesActiveIndex() throws Exception {
+        // Arrange
+        Path targetDb = tempDir.resolve("protected.db");
+        SqliteStore targetStore = new SqliteStore(targetDb.toString());
+        targetStore.saveBookIndex(new BookMetadata(1, "Protected Book", "Author", "en", 2020),
+                Map.of("anchor", List.of(1)));
+        SqliteSearchBackend targetReader = new SqliteSearchBackend(targetDb.toString(), 1);
+        targetReader.markServedVersion(1L);
+
+        byte[] invalidPayload = "<html><body>502 captive proxy page</body></html>".getBytes(StandardCharsets.UTF_8);
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/internal/snapshot/2", exchange -> {
+            exchange.sendResponseHeaders(200, invalidPayload.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(invalidPayload);
+            }
+        });
+        server.start();
+
+        try {
+            String urlTemplate = "http://127.0.0.1:" + server.getAddress().getPort() + "/internal/snapshot/%d";
+            SnapshotSyncService sync = new SnapshotSyncService(targetStore, targetReader, urlTemplate);
+
+            // Act
+            boolean applied = sync.syncToVersion(2L);
+
+            // Assert
+            assertFalse(applied, "non-SQLite payload must be rejected before touching local store");
+            assertEquals(1L, targetReader.servedVersion());
+            assertEquals(1, targetReader.search("anchor", null, null, null, 0, 10).total());
+        } finally {
+            targetReader.close();
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void doesNotDowngradeLocalStoreWhenServedVersionAdvancesMidDownload() throws Exception {
+        // Arrange: prepare v5 snapshot on remote publisher
+        Path v5SourcePath = tempDir.resolve("v5-source.db");
+        SqliteStore v5Source = new SqliteStore(v5SourcePath.toString());
+        v5Source.saveBookIndex(new BookMetadata(50, "Stale V5 Book", "Old", "en", 2010),
+                Map.of("stalevfive", List.of(1)));
+        SnapshotStore snapshotStore = new SnapshotStore(tempDir.resolve("v5-snaps").toString());
+        Path v5File = snapshotStore.publishSnapshot(5L, v5SourcePath.toString());
+        byte[] v5Bytes = Files.readAllBytes(v5File);
+        String v5Sha = SnapshotStore.sha256(v5File);
+
+        Path localDb = tempDir.resolve("hybrid-local.db");
+        SqliteStore localStore = new SqliteStore(localDb.toString());
+        SqliteSearchBackend localReader = new SqliteSearchBackend(localDb.toString(), 1);
+        localReader.markServedVersion(4L);
+
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/internal/snapshot/5", exchange -> {
+            try {
+                // Simulate local hybrid IndexRebuilder publishing v6 while v5 HTTP download is in flight
+                localStore.saveBookIndex(new BookMetadata(60, "Fresh V6 Book", "New", "en", 2025),
+                        Map.of("freshvsix", List.of(1)));
+                localReader.reloadPool();
+                localReader.markServedVersion(6L);
+            } catch (Exception e) {
+                throw new IOException(e);
+            }
+            exchange.sendResponseHeaders(200, v5Bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(v5Bytes);
+            }
+        });
+        server.start();
+
+        try {
+            String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/internal/snapshot/5";
+            SnapshotSyncService sync = new SnapshotSyncService(
+                    localStore, localReader, "",
+                    v -> new SnapshotSyncService.Announcement(url, v5Sha, v5Bytes.length),
+                    Duration.ofSeconds(5));
+
+            // Act
+            boolean applied = sync.syncToVersion(5L);
+
+            // Assert
+            assertFalse(applied, "stale v5 snapshot must not overwrite newer local v6");
+            assertEquals(6L, localReader.servedVersion());
+            assertEquals(1, localReader.search("freshvsix", null, null, null, 0, 10).total());
+            assertEquals(0, localReader.search("stalevfive", null, null, null, 0, 10).total());
+        } finally {
+            localReader.close();
+            server.stop(0);
+        }
+    }
 }

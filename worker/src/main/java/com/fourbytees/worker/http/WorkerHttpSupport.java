@@ -16,6 +16,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 
+import java.util.regex.Pattern;
+
 /**
  * Shared HTTP middleware, response serialization, tracing headers, and global sanitized
  * exception handlers used by all worker domain routers.
@@ -25,6 +27,7 @@ final class WorkerHttpSupport {
     private static final String ATTR_START = "t0";
     private static final String HEADER_REQUEST_ID = "X-Request-Id";
     private static final String HEADER_NODE_ID = "X-Node-Id";
+    private static final Pattern SAFE_REQUEST_ID = Pattern.compile("^[A-Za-z0-9._:-]{1,80}$");
 
     private final WorkerConfig config;
     private final NodeIdentity identity;
@@ -94,10 +97,8 @@ final class WorkerHttpSupport {
     }
 
     private void beforeRequest(Context ctx) {
-        String requestId = ctx.header(HEADER_REQUEST_ID);
-        if (requestId == null || requestId.isBlank() || requestId.length() > 80) {
-            requestId = TaskIds.newRequestId();
-        }
+        String rawRequestId = ctx.header(HEADER_REQUEST_ID);
+        String requestId = isValidRequestId(rawRequestId) ? rawRequestId.trim() : TaskIds.newRequestId();
         MDC.put("requestId", requestId);
         MDC.put("worker_id", workerId);
         MDC.put("node_host", nodeHost);
@@ -124,6 +125,8 @@ final class WorkerHttpSupport {
                 String requestId = MDC.get("requestId");
                 try (TaskLedger.Scope scope = ledger.begin(SystemConstants.TASK_SEARCH, 0, "search-" + requestId)) {
                     scope.detail("q=" + ctx.queryParam("q") + " status=" + ctx.statusCode() + " ms=" + ms);
+                } catch (RuntimeException e) {
+                    log.debug("Skipped search trace ledger recording: {}", e.toString());
                 }
             }
         } finally {
@@ -131,6 +134,10 @@ final class WorkerHttpSupport {
             MDC.remove("worker_id");
             MDC.remove("node_host");
         }
+    }
+
+    private static boolean isValidRequestId(String candidate) {
+        return candidate != null && SAFE_REQUEST_ID.matcher(candidate.trim()).matches();
     }
 
     private static boolean isSearchOrIndexOperation(String path) {

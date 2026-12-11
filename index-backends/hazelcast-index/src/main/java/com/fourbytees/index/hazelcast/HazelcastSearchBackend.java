@@ -150,7 +150,7 @@ public final class HazelcastSearchBackend implements SearchBackend {
         if (safeOffset >= total || limit == 0) {
             return new SearchResult(Collections.emptyList(), total);
         }
-        int end = limit < 0 ? total : Math.min(total, safeOffset + limit);
+        int end = limit < 0 ? total : (int) Math.min(total, (long) safeOffset + limit);
         List<Book> page = new ArrayList<>(end - safeOffset);
         for (int i = safeOffset; i < end; i++) {
             page.add(matched.get(i).book().toBook());

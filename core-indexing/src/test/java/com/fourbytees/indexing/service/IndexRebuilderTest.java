@@ -146,4 +146,68 @@ public class IndexRebuilderTest {
             rebuilder.shutdown();
         }
     }
+
+    @Test
+    void rebuildFailsFastWhenParseTaskExceedsTimeoutAndRestoresInterruptOnInterruption() throws Exception {
+        // Arrange
+        CountDownLatch releaseHungParse = new CountDownLatch(1);
+        IndexRebuilder.BookSource hungSource = new IndexRebuilder.BookSource() {
+            @Override public List<Integer> listReadyBookIds() { return List.of(1); }
+            @Override public ParsedBook parseBook(int bookId) throws Exception {
+                releaseHungParse.await(5, TimeUnit.SECONDS);
+                return new ParsedBook(new BookMetadata(bookId, "T", "A", "en", 2000), Map.of("x", List.of(0)));
+            }
+        };
+        IndexRebuilder fastTimeoutRebuilder = new IndexRebuilder(
+                f.writer, f.coord, hungSource, 1, 5_000, 30_000, f.ledger, null, null, 30L);
+
+        try {
+            // Act 1: timeout in ~30ms
+            long t0 = System.nanoTime();
+            assertThrows(IndexRebuilder.RebuildFailedException.class, fastTimeoutRebuilder::rebuild);
+            long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t0);
+
+            // Assert 1
+            assertTrue(elapsedMs < 1_500L, "rebuild must abort near 30ms parse timeout, took " + elapsedMs + "ms");
+            assertEquals(0, f.writer.indexedBooksCount());
+        } finally {
+            releaseHungParse.countDown();
+            fastTimeoutRebuilder.shutdown();
+        }
+
+        // Arrange 2: interrupt thread waiting on rebuild
+        CountDownLatch enteredParse = new CountDownLatch(1);
+        CountDownLatch blockParse = new CountDownLatch(1);
+        IndexRebuilder.BookSource blockingSource = new IndexRebuilder.BookSource() {
+            @Override public List<Integer> listReadyBookIds() { return List.of(1); }
+            @Override public ParsedBook parseBook(int bookId) throws Exception {
+                enteredParse.countDown();
+                blockParse.await(5, TimeUnit.SECONDS);
+                return new ParsedBook(new BookMetadata(bookId, "T", "A", "en", 2000), Map.of("x", List.of(0)));
+            }
+        };
+        IndexRebuilder interruptibleRebuilder = rebuilder(blockingSource);
+        java.util.concurrent.atomic.AtomicBoolean interruptPreserved = new java.util.concurrent.atomic.AtomicBoolean(false);
+        Thread caller = new Thread(() -> {
+            try {
+                interruptibleRebuilder.rebuild();
+            } catch (IndexRebuilder.RebuildFailedException expected) {
+                interruptPreserved.set(Thread.currentThread().isInterrupted());
+            }
+        });
+
+        try {
+            // Act 2
+            caller.start();
+            assertTrue(enteredParse.await(2, TimeUnit.SECONDS));
+            caller.interrupt();
+            caller.join(2_000L);
+
+            // Assert 2
+            assertTrue(interruptPreserved.get(), "InterruptedException during rebuild must restore Thread interrupt flag");
+        } finally {
+            blockParse.countDown();
+            interruptibleRebuilder.shutdown();
+        }
+    }
 }

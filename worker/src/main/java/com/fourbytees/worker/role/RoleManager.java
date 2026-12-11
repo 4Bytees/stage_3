@@ -10,6 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,6 +26,7 @@ public class RoleManager {
     private final KeyValueStore<String, String> assignments;
     private final Object transitionLock = new Object();
     private final List<Consumer<Set<String>>> changeListeners = new CopyOnWriteArrayList<>();
+    private volatile boolean stopped;
 
     public RoleManager(String nodeId, KeyValueStore<String, String> assignments) {
         this.nodeId = nodeId;
@@ -48,24 +50,37 @@ public class RoleManager {
 
     public void watchAssignments() {
         assignments.addChangeListener((key, value) -> {
-            if (nodeId.equals(key) && value != null) {
+            if (!nodeId.equals(key) || value == null || stopped) {
+                return;
+            }
+            Set<String> updated = null;
+            synchronized (transitionLock) {
+                if (stopped) {
+                    return;
+                }
+                String latestRaw = assignments.get(nodeId);
+                String effectiveRaw = latestRaw != null ? latestRaw : value;
                 try {
-                    Set<String> wanted = parse(value);
+                    Set<String> wanted = parse(effectiveRaw);
                     if (!wanted.equals(activeRoles())) {
                         log.info("Role assignment for this node changed to {}", wanted);
-                        Set<String> updated = apply(wanted);
-                        notifyListeners(updated);
+                        updated = apply(wanted);
                     }
                 } catch (RuntimeException e) {
-                    log.warn("Ignoring invalid role assignment '{}': {}", value, e.getMessage());
+                    log.warn("Ignoring invalid role assignment '{}': {}", effectiveRaw, e.getMessage());
                 }
+            }
+            if (updated != null) {
+                notifyListeners(updated);
             }
         });
     }
 
     public Set<String> setRoles(Set<String> wanted) {
+        Objects.requireNonNull(wanted, "Role set must not be null");
         Set<String> result;
         synchronized (transitionLock) {
+            stopped = false;
             result = apply(wanted);
             assignments.put(nodeId, String.join(",", result));
         }
@@ -74,6 +89,7 @@ public class RoleManager {
     }
 
     public void assignTo(String targetNodeId, Set<String> wanted) {
+        Objects.requireNonNull(wanted, "Role set must not be null");
         validate(wanted);
         if (nodeId.equals(targetNodeId)) {
             setRoles(wanted);
@@ -89,7 +105,7 @@ public class RoleManager {
                 Role role = roles.get(name);
                 if (role != null && !wanted.contains(name) && role.isRunning()) {
                     log.info("Stopping role {}", name);
-                    role.stop();
+                    stopRoleSafely(name, role);
                 }
             }
             for (String name : roleOrder) {
@@ -100,6 +116,14 @@ public class RoleManager {
                 }
             }
             return activeRoles();
+        }
+    }
+
+    private static void stopRoleSafely(String name, Role role) {
+        try {
+            role.stop();
+        } catch (RuntimeException e) {
+            log.warn("Failed to stop role {}: {}", name, e.toString());
         }
     }
 
@@ -155,10 +179,11 @@ public class RoleManager {
 
     public void stopAll() {
         synchronized (transitionLock) {
+            stopped = true;
             for (String name : roleOrder) {
                 Role role = roles.get(name);
                 if (role != null && role.isRunning()) {
-                    role.stop();
+                    stopRoleSafely(name, role);
                 }
             }
         }
@@ -167,6 +192,9 @@ public class RoleManager {
 
     public static Set<String> parse(String csv) {
         Set<String> out = new LinkedHashSet<>();
+        if (csv == null || csv.isBlank()) {
+            return out;
+        }
         for (String part : csv.split(",")) {
             String role = part.trim().toLowerCase(Locale.ROOT);
             if (!role.isEmpty()) out.add(role);

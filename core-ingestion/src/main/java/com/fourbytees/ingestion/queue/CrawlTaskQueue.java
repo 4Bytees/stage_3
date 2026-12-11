@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 public class CrawlTaskQueue {
@@ -22,7 +23,13 @@ public class CrawlTaskQueue {
     private final int maxAttempts;
 
     public CrawlTaskQueue(KeyValueStore<Integer, CrawlTask> store, long leaseMs, int maxAttempts) {
-        this.store = store;
+        this.store = Objects.requireNonNull(store, "CrawlTaskQueue store must not be null");
+        if (leaseMs <= 0L) {
+            throw new IllegalArgumentException("CrawlTaskQueue leaseMs must be positive, got " + leaseMs);
+        }
+        if (maxAttempts < 1) {
+            throw new IllegalArgumentException("CrawlTaskQueue maxAttempts must be at least 1, got " + maxAttempts);
+        }
         this.leaseMs = leaseMs;
         this.maxAttempts = maxAttempts;
     }
@@ -44,7 +51,8 @@ public class CrawlTaskQueue {
         if (existing.status() == CrawlTask.Status.FAILED && store.replace(bookId, existing, fresh)) {
             return new EnqueueResult(EnqueueOutcome.REQUEUED_AFTER_FAILURE, fresh);
         }
-        return new EnqueueResult(EnqueueOutcome.ALREADY_QUEUED, store.get(bookId) == null ? existing : store.get(bookId));
+        CrawlTask current = store.get(bookId);
+        return new EnqueueResult(EnqueueOutcome.ALREADY_QUEUED, current != null ? current : existing);
     }
 
     public Optional<CrawlTask> get(int bookId) {

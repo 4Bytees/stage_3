@@ -21,11 +21,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class IndexRebuilder {
     private static final Logger log = LoggerFactory.getLogger(IndexRebuilder.class);
+    static final long DEFAULT_PARSE_TASK_TIMEOUT_MS = 30_000L;
 
     public interface BookSource {
         List<Integer> listReadyBookIds() throws IOException;
@@ -64,19 +66,30 @@ public class IndexRebuilder {
     private final TaskLedger ledger;
     private final String indexDbPath;
     private final SnapshotPublisher snapshotPublisher;
-
-    
+    private final long parseTaskTimeoutMs;
 
     public IndexRebuilder(IndexWriter writer, Coordination coordination, BookSource source, int workerThreads,
                           long writerLeaseMs, long rebuildLeaseMs, TaskLedger ledger) {
-        this(writer, coordination, source, workerThreads, writerLeaseMs, rebuildLeaseMs, ledger, null, null);
+        this(writer, coordination, source, workerThreads, writerLeaseMs, rebuildLeaseMs, ledger, null, null,
+                DEFAULT_PARSE_TASK_TIMEOUT_MS);
     }
 
     public IndexRebuilder(IndexWriter writer, Coordination coordination, BookSource source, int workerThreads,
                           long writerLeaseMs, long rebuildLeaseMs, TaskLedger ledger,
                           String indexDbPath, SnapshotPublisher snapshotPublisher) {
+        this(writer, coordination, source, workerThreads, writerLeaseMs, rebuildLeaseMs, ledger,
+                indexDbPath, snapshotPublisher, DEFAULT_PARSE_TASK_TIMEOUT_MS);
+    }
+
+    IndexRebuilder(IndexWriter writer, Coordination coordination, BookSource source, int workerThreads,
+                   long writerLeaseMs, long rebuildLeaseMs, TaskLedger ledger,
+                   String indexDbPath, SnapshotPublisher snapshotPublisher, long parseTaskTimeoutMs) {
+        if (parseTaskTimeoutMs <= 0L) {
+            throw new IllegalArgumentException("parseTaskTimeoutMs must be positive, got " + parseTaskTimeoutMs);
+        }
         this.indexDbPath = indexDbPath;
         this.snapshotPublisher = snapshotPublisher;
+        this.parseTaskTimeoutMs = parseTaskTimeoutMs;
         this.writer = writer;
         this.source = source;
         this.workerThreads = Math.max(1, workerThreads);
@@ -98,6 +111,7 @@ public class IndexRebuilder {
             throw new RebuildInProgressException();
         }
         boolean rebuildLockHeld = false;
+        boolean committed = false;
         RebuildSession session = null;
         try (TaskLedger.Scope scope = ledger.begin(SystemConstants.TASK_INDEX, 0)) {
             scope.detail("full rebuild");
@@ -121,6 +135,7 @@ public class IndexRebuilder {
                     }
                     indexInto(session, late, indexed);
                     session.commit();
+                    committed = true;
                     session = null;
                     // Design A: the snapshot file must exist BEFORE the version becomes visible.
                     // writerLock is held, so nobody else can bump the counter in between.
@@ -141,9 +156,18 @@ public class IndexRebuilder {
                 return new RebuildResult(indexed.size(), seconds);
             } catch (RebuildInProgressException e) {
                 throw e;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                scope.fail("interrupted");
+                log.warn("Index rebuild interrupted.");
+                throw new RebuildFailedException("Index rebuild interrupted", e);
             } catch (Exception e) {
                 scope.fail(e.toString());
-                log.error("Index rebuild failed. The previous index remains active.", e);
+                if (!committed) {
+                    log.error("Index rebuild failed. The previous index remains active.", e);
+                } else {
+                    log.error("Index rebuild failed during post-commit publication or state update.", e);
+                }
                 throw new RebuildFailedException("Index rebuild failed", e);
             }
         } finally {
@@ -171,10 +195,18 @@ public class IndexRebuilder {
             }
             try {
                 for (int i = 0; i < batch.size(); i++) {
-                    ParsedBook parsed = futures.get(i).get();
+                    ParsedBook parsed = futures.get(i).get(parseTaskTimeoutMs, TimeUnit.MILLISECONDS);
                     target.saveBookIndex(parsed.metadata(), parsed.postings());
                     indexed.add(batch.get(i));
                 }
+            } catch (InterruptedException e) {
+                futures.forEach(f -> f.cancel(true));
+                Thread.currentThread().interrupt();
+                throw e;
+            } catch (TimeoutException e) {
+                futures.forEach(f -> f.cancel(true));
+                throw new TimeoutException("Timed out parsing book batch during rebuild after "
+                        + parseTaskTimeoutMs + " ms");
             } catch (ExecutionException e) {
                 futures.forEach(f -> f.cancel(true));
                 if (e.getCause() instanceof Exception cause) throw cause;

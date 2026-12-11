@@ -49,7 +49,12 @@ final class RoleManagementRoutes {
     @SuppressWarnings("unchecked")
     private void setRoles(Context ctx) {
         String rolesParam = ctx.queryParam("roles");
-        String target = ctx.queryParam("node");
+        String rawTarget = ctx.queryParam("node");
+        if (rawTarget != null && !rawTarget.isEmpty() && rawTarget.isBlank()) {
+            http.json(ctx, 400, ApiErrors.badRequest("Parameter 'node' must not be blank."));
+            return;
+        }
+        String target = rawTarget == null ? null : rawTarget.trim();
         Set<String> wanted = null;
         if (rolesParam != null) {
             wanted = RoleManager.parse(rolesParam);
@@ -60,11 +65,24 @@ final class RoleManagementRoutes {
                 if (list instanceof List<?> items) {
                     wanted = new TreeSet<>();
                     for (Object item : items) {
-                        wanted.add(String.valueOf(item).trim().toLowerCase(Locale.ROOT));
+                        if (item == null) {
+                            http.json(ctx, 400, ApiErrors.badRequest("Role names must not be null."));
+                            return;
+                        }
+                        String normalized = String.valueOf(item).trim().toLowerCase(Locale.ROOT);
+                        if (!normalized.isEmpty()) {
+                            wanted.add(normalized);
+                        }
                     }
                 }
-                if (target == null && parsed != null && parsed.get("node") != null) {
-                    target = String.valueOf(parsed.get("node"));
+                if ((target == null || target.isEmpty()) && parsed != null && parsed.containsKey("node")
+                        && parsed.get("node") != null) {
+                    String bodyNode = String.valueOf(parsed.get("node"));
+                    if (bodyNode.isBlank()) {
+                        http.json(ctx, 400, ApiErrors.badRequest("Field 'node' must not be blank."));
+                        return;
+                    }
+                    target = bodyNode.trim();
                 }
             } catch (RuntimeException e) {
                 http.json(ctx, 400, ApiErrors.badRequest("Body must be JSON like {\"roles\":[\"crawl\"]}."));
@@ -76,7 +94,7 @@ final class RoleManagementRoutes {
             return;
         }
         try {
-            if (target == null || target.isBlank() || target.equals(identity.nodeId())) {
+            if (target == null || target.isEmpty() || target.equals(identity.nodeId())) {
                 Set<String> active = roles.setRoles(wanted);
                 http.json(ctx, 200, Map.of("nodeId", identity.nodeId(), "active", active));
             } else {

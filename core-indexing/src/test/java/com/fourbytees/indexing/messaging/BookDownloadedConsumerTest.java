@@ -8,12 +8,17 @@ import org.apache.activemq.broker.BrokerService;
 import org.junit.jupiter.api.Test;
 
 import javax.jms.Connection;
+import javax.jms.JMSException;
+import javax.jms.MessageConsumer;
 import javax.jms.MessageProducer;
+import javax.jms.Queue;
 import javax.jms.Session;
+import java.lang.reflect.Proxy;
 import java.net.ServerSocket;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BookDownloadedConsumerTest {
     @Test
@@ -78,5 +83,63 @@ class BookDownloadedConsumerTest {
     void reconnectDelayIncreasesAndIsBounded() {
         assertEquals(2_000L, BookDownloadedConsumer.nextReconnectDelay(1_000L));
         assertEquals(30_000L, BookDownloadedConsumer.nextReconnectDelay(20_000L));
+    }
+
+    @Test
+    void closesDedicatedConnectionWhenSessionCloseThrowsRuntimeAndExitsFastOnShutdown() {
+        // Arrange
+        AtomicBoolean connectionClosed = new AtomicBoolean(false);
+        AtomicBoolean running = new AtomicBoolean(true);
+        IndexingFixture fixture = new IndexingFixture();
+        BookDownloadedHandler handler = new BookDownloadedHandler(fixture.orchestrator,
+                fixture.coord.map(SystemConstants.MAP_BOOK_RETRIES), fixture.bookState, fixture.config);
+
+        MessageConsumer fakeConsumer = (MessageConsumer) Proxy.newProxyInstance(
+                MessageConsumer.class.getClassLoader(),
+                new Class<?>[] {MessageConsumer.class},
+                (proxy, method, args) -> {
+                    if ("receive".equals(method.getName())) {
+                        running.set(false);
+                        throw new JMSException("interrupted during shutdown");
+                    }
+                    return null;
+                });
+        Queue fakeQueue = () -> SystemConstants.QUEUE_BOOKS_DOWNLOADED;
+        Session fakeSession = (Session) Proxy.newProxyInstance(
+                Session.class.getClassLoader(),
+                new Class<?>[] {Session.class},
+                (proxy, method, args) -> {
+                    if ("createQueue".equals(method.getName())) return fakeQueue;
+                    if ("createConsumer".equals(method.getName())) return fakeConsumer;
+                    if ("close".equals(method.getName())) throw new IllegalStateException("broken session close");
+                    return null;
+                });
+        Connection fakeConnection = (Connection) Proxy.newProxyInstance(
+                Connection.class.getClassLoader(),
+                new Class<?>[] {Connection.class},
+                (proxy, method, args) -> {
+                    if ("createSession".equals(method.getName())) return fakeSession;
+                    if ("close".equals(method.getName())) {
+                        connectionClosed.set(true);
+                    }
+                    return null;
+                });
+        JmsSupplier fakeJms = new JmsSupplier("tcp://127.0.0.1:1") {
+            @Override
+            public Connection openDedicatedConnection() {
+                return fakeConnection;
+            }
+        };
+
+        BookDownloadedConsumer consumer = new BookDownloadedConsumer(fakeJms, fixture.config, handler, running);
+
+        // Act
+        long t0 = System.nanoTime();
+        consumer.run();
+        long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
+
+        // Assert
+        assertTrue(connectionClosed.get(), "connection must be closed even if session.close() threw RuntimeException");
+        assertTrue(elapsedMs < 500L, "stopped consumer must exit immediately without sleeping reconnect backoff, took " + elapsedMs + "ms");
     }
 }
