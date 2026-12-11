@@ -1,0 +1,26 @@
+{
+  "ingest": [
+    {
+      "base_url": "http://10.22.146.67:7080",
+      "worker_id": "worker-node1-a",
+      "book_id": 41
+    }
+  ],
+  "index": [
+    {
+      "base_url": "http://10.22.146.71:7081",
+      "worker_id": "worker-node2-a",
+      "book_id": 41
+    }
+  ],
+  "search": [
+    {
+      "base_url": "http://10.22.146.72:7082",
+      "worker_id": "worker-node3-a",
+      "query": "commonterm"
+    }
+  ],
+  "role_worker": {
+    "base_url": "http://10.22.146.71:7081"
+  }
+}

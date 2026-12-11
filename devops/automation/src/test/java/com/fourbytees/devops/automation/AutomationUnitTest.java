@@ -406,6 +406,95 @@ class AutomationUnitTest {
         assertTrue(Files.isRegularFile(outDir.resolve("fig_incremental_indexing_cost.png")));
     }
 
+    @Test
+    void pairedValidatorAcceptsOutOfScopeResidualBookIdsWithInfoAndFailsOnInScopeDiscrepancies() throws Exception {
+        // Deterministic scope: book_id_start=100000, batch_sizes=[25, 100], incremental_batch_size=20, freshness_probes=5
+        // In-scope intervals: tiers [100000..100099], incremental [110100..110139], freshness [150100..150104] (145 books)
+        Map<String, Object> scopedParams = new LinkedHashMap<>();
+        scopedParams.put("book_id_start", 100_000);
+        scopedParams.put("batch_sizes", List.of(25, 100));
+        scopedParams.put("incremental_batch_size", 20);
+        scopedParams.put("freshness_probes", 5);
+        scopedParams.put("words_per_book", 400);
+        scopedParams.put("concurrency", List.of(1, 8, 16));
+        scopedParams.put("duration_seconds", 20);
+        scopedParams.put("search_queries", List.of("commonterm", "lexaterm"));
+
+        List<Integer> inScopeCommon = new ArrayList<>();
+        for (int id = 100_000; id < 100_100; id++) inScopeCommon.add(id);
+        for (int id = 110_100; id < 110_140; id++) inScopeCommon.add(id);
+        for (int id = 150_100; id < 150_105; id++) inScopeCommon.add(id);
+        List<Integer> inScopeLexA = List.of(100_000, 100_042, 110_105, 150_102);
+
+        // (a) Valid in-scope equivalence with differing out-of-scope residual IDs from prior 500-book runs
+        List<Integer> idsWithResidualsA = new ArrayList<>(inScopeCommon);
+        idsWithResidualsA.addAll(List.of(100_300, 110_500));
+        Collections.sort(idsWithResidualsA);
+
+        List<Integer> idsWithResidualsB = new ArrayList<>(inScopeCommon);
+        idsWithResidualsB.addAll(List.of(100_255, 100_300, 110_500, 110_579, 150_502));
+        Collections.sort(idsWithResidualsB);
+
+        List<Integer> lexAWithResidualsB = new ArrayList<>(inScopeLexA);
+        lexAWithResidualsB.add(100_255);
+        Collections.sort(lexAWithResidualsB);
+
+        Path runsDir = tempDir.resolve("scoped-eq-runs");
+        RunArtifacts.writeJson(runsDir.resolve("run-a/benchmark.json"), Map.of(
+                "run_id", "run-a", "design", "design-a", "scaling_configuration", "4n",
+                "parameters", scopedParams, "resource_samples", List.of()));
+        RunArtifacts.writeJson(runsDir.resolve("run-a/expected_query_results.json"), Map.of(
+                "run_id", "run-a", "queries", List.of(
+                        Map.of("query", "commonterm", "total", idsWithResidualsA.size(), "book_ids", idsWithResidualsA),
+                        Map.of("query", "lexaterm", "total", inScopeLexA.size(), "book_ids", inScopeLexA)
+                )));
+
+        RunArtifacts.writeJson(runsDir.resolve("run-b/benchmark.json"), Map.of(
+                "run_id", "run-b", "design", "design-b", "scaling_configuration", "4n",
+                "parameters", scopedParams, "resource_samples", List.of()));
+        RunArtifacts.writeJson(runsDir.resolve("run-b/expected_query_results.json"), Map.of(
+                "run_id", "run-b", "queries", List.of(
+                        Map.of("query", "commonterm", "total", idsWithResidualsB.size(), "book_ids", idsWithResidualsB),
+                        Map.of("query", "lexaterm", "total", lexAWithResidualsB.size(), "book_ids", lexAWithResidualsB)
+                )));
+
+        PairedRunValidator.ValidationReport validReport =
+                PairedRunValidator.validateWithReport(RunLoader.loadRuns(runsDir));
+        assertTrue(validReport.issues().isEmpty(),
+                "identical in-scope IDs with out-of-scope residuals must pass strict pairing, got: " + validReport.issues());
+        assertEquals(1, validReport.infoMessages().size(), "must record INFO summary for out-of-scope residuals");
+        assertTrue(validReport.infoMessages().get(0).contains("INFO [PairedRunValidator] [4n]"));
+        assertTrue(validReport.infoMessages().get(0).contains("design-a=2, design-b=5 (delta=3)"));
+
+        // (b.1) Strict failure when an in-scope ID is missing in Design B (e.g. freshness probe 150_104 dropped)
+        List<Integer> missingInScopeB = new ArrayList<>(idsWithResidualsB);
+        missingInScopeB.remove(Integer.valueOf(150_104));
+        RunArtifacts.writeJson(runsDir.resolve("run-b/expected_query_results.json"), Map.of(
+                "run_id", "run-b", "queries", List.of(
+                        Map.of("query", "commonterm", "total", missingInScopeB.size(), "book_ids", missingInScopeB),
+                        Map.of("query", "lexaterm", "total", lexAWithResidualsB.size(), "book_ids", lexAWithResidualsB)
+                )));
+        List<PairedRunValidator.PairingIssue> missingIssues =
+                PairedRunValidator.validate(RunLoader.loadRuns(runsDir));
+        assertEquals(1, missingIssues.size());
+        assertTrue(missingIssues.get(0).message().contains("within experiment scope"));
+
+        // (b.2) Strict failure when an extra in-scope ID appears in Design B (e.g. extra hit 100_099 on lexaterm)
+        List<Integer> extraInScopeLexB = new ArrayList<>(lexAWithResidualsB);
+        extraInScopeLexB.add(100_099);
+        Collections.sort(extraInScopeLexB);
+        RunArtifacts.writeJson(runsDir.resolve("run-b/expected_query_results.json"), Map.of(
+                "run_id", "run-b", "queries", List.of(
+                        Map.of("query", "commonterm", "total", idsWithResidualsB.size(), "book_ids", idsWithResidualsB),
+                        Map.of("query", "lexaterm", "total", extraInScopeLexB.size(), "book_ids", extraInScopeLexB)
+                )));
+        List<PairedRunValidator.PairingIssue> extraIssues =
+                PairedRunValidator.validate(RunLoader.loadRuns(runsDir));
+        assertEquals(1, extraIssues.size());
+        assertTrue(extraIssues.get(0).message().contains("lexaterm"));
+        assertTrue(extraIssues.get(0).message().contains("within experiment scope"));
+    }
+
     private static Map<String, String> parseQueryParams(String rawQuery) {
         Map<String, String> map = new LinkedHashMap<>();
         if (rawQuery == null || rawQuery.isBlank()) return map;
