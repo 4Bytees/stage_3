@@ -64,10 +64,16 @@ public class IndexingOrchestrator implements IndexRebuilder.BookSource {
         if (!force) {
             return indexDownloadedBook(bookId) == IndexingResult.INDEXED;
         }
-        bookState.put(bookId, SystemConstants.STATE_INDEXING);
         try (TaskLedger.Scope scope = ledger.begin(SystemConstants.TASK_INDEX, bookId)) {
             try {
-                processBook(bookId, false);
+                ParsedBook parsed = parseBook(bookId);
+                String previousState = beginForcedIndexingState(bookId);
+                try {
+                    commitParsedBook(bookId, parsed, false);
+                } catch (Exception writeFailure) {
+                    restoreForcedIndexingState(bookId, previousState);
+                    throw writeFailure;
+                }
             } catch (Exception e) {
                 scope.fail(e.toString());
                 throw e;
@@ -83,13 +89,49 @@ public class IndexingOrchestrator implements IndexRebuilder.BookSource {
         }
         try (TaskLedger.Scope scope = ledger.begin(SystemConstants.TASK_INDEX, bookId)) {
             try {
-                processBook(bookId, true);
-                return IndexingResult.INDEXED;
+                ParsedBook parsed = parseBook(bookId);
+                boolean committed = commitParsedBook(bookId, parsed, true);
+                if (committed) {
+                    return IndexingResult.INDEXED;
+                }
+                if (SystemConstants.STATE_INDEXED.equals(bookState.get(bookId))) {
+                    scope.detail("superseded by peer node (already indexed)");
+                    return IndexingResult.ALREADY_INDEXED;
+                }
+                scope.detail("claim superseded by peer node; retry later");
+                return IndexingResult.RETRY_LATER;
             } catch (Exception e) {
                 scope.fail(e.toString());
                 removeOwnClaim(bookId);
                 throw e;
             }
+        }
+    }
+
+    private String beginForcedIndexingState(int bookId) {
+        stateLock.lock(bookId);
+        try {
+            String previous = bookState.get(bookId);
+            bookState.put(bookId, SystemConstants.STATE_INDEXING);
+            return previous;
+        } finally {
+            unlockKeyQuietly(stateLock, bookId);
+        }
+    }
+
+    private void restoreForcedIndexingState(int bookId, String previousState) {
+        stateLock.lock(bookId);
+        try {
+            if (!SystemConstants.STATE_INDEXING.equals(bookState.get(bookId))) {
+                return;
+            }
+            if (previousState == null) {
+                bookState.remove(bookId);
+            } else {
+                bookState.put(bookId, previousState);
+            }
+        } finally {
+            unlockKeyQuietly(stateLock, bookId);
         }
     }
 
@@ -124,7 +166,7 @@ public class IndexingOrchestrator implements IndexRebuilder.BookSource {
             log.warn("Book {} cannot be claimed from state {}; redelivery required.", bookId, current);
             return IndexingResult.RETRY_LATER;
         } finally {
-            stateLock.unlock(bookId);
+            unlockKeyQuietly(stateLock, bookId);
         }
     }
 
@@ -133,13 +175,17 @@ public class IndexingOrchestrator implements IndexRebuilder.BookSource {
         return Math.max(0L, now - claim.claimedAtMs()) < config.indexingTimeoutMs;
     }
 
-    private void processBook(int bookId, boolean ownsClaim) throws Exception {
-        ParsedBook parsed = parseBook(bookId);
+    private boolean commitParsedBook(int bookId, ParsedBook parsed, boolean ownsClaim) throws Exception {
         long newVersion;
         BookIndexed event;
 
         writerLock.lock();
         try {
+            if (ownsClaim && !stillOwnsActiveClaim(bookId)) {
+                log.warn("Claim for book {} was lost or superseded before writer commit; skipping duplicate write.",
+                        bookId);
+                return false;
+            }
             writer.saveBookIndex(parsed.metadata(), parsed.postings());
             newVersion = indexVersion.increment();
             event = new BookIndexed(UUID.randomUUID().toString(), bookId, newVersion, Instant.now().toString());
@@ -151,6 +197,15 @@ public class IndexingOrchestrator implements IndexRebuilder.BookSource {
         }
         publisher.publish(event);
         log.info("Book {} indexed. Published version: {}.", bookId, newVersion);
+        return true;
+    }
+
+    private boolean stillOwnsActiveClaim(int bookId) {
+        if (SystemConstants.STATE_INDEXED.equals(bookState.get(bookId))) {
+            return false;
+        }
+        BookClaim currentClaim = bookClaims.get(bookId);
+        return currentClaim != null && claimantId.equals(currentClaim.claimantId());
     }
 
     static void unlockQuietly(DistributedLock lock) {
@@ -158,6 +213,14 @@ public class IndexingOrchestrator implements IndexRebuilder.BookSource {
             lock.unlock();
         } catch (RuntimeException e) {
             log.warn("Could not release lock (lease expired?): {}", e.toString());
+        }
+    }
+
+    private static void unlockKeyQuietly(KeyedLock lock, int key) {
+        try {
+            lock.unlock(key);
+        } catch (RuntimeException e) {
+            log.warn("Could not release keyed lock for {} (lease expired?): {}", key, e.toString());
         }
     }
 

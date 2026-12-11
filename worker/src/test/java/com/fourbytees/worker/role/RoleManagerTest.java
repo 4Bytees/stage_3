@@ -5,12 +5,15 @@ import com.fourbytees.common.role.Role;
 import com.fourbytees.common.spi.KeyValueStore;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -111,8 +114,97 @@ public class RoleManagerTest {
     }
 
     @Test
-    void parseHandlesWhitespaceAndCase() {
+    void parseHandlesWhitespaceCaseAndNull() {
+        // Arrange & Act & Assert
         assertEquals(Set.of("crawl", "index"), RoleManager.parse(" Crawl , INDEX ,, "));
+        assertEquals(Set.of(), RoleManager.parse(null));
+        assertEquals(Set.of(), RoleManager.parse("   "));
+    }
+
+    @Test
+    void lateAssignmentNotificationAfterStopAllDoesNotResurrectRoles() {
+        // Arrange
+        manager.watchAssignments();
+        manager.setRoles(Set.of("crawl", "search"));
+        manager.stopAll();
+
+        // Act
+        assignments.put("node-1", "crawl,index,search");
+
+        // Assert
+        assertTrue(manager.activeRoles().isEmpty());
+        assertFalse(crawl.isRunning());
+        assertFalse(index.isRunning());
+        assertFalse(search.isRunning());
+    }
+
+    @Test
+    void outOfOrderListenerEventReadsLatestStoreValueInsteadOfReverting() {
+        // Arrange
+        List<BiConsumer<String, String>> listeners = new CopyOnWriteArrayList<>();
+        KeyValueStore<String, String> backing = new InMemoryCoordination().map("backing");
+        KeyValueStore<String, String> delayedEventsStore = new KeyValueStore<>() {
+            @Override public String get(String key) { return backing.get(key); }
+            @Override public String put(String key, String value) { return backing.put(key, value); }
+            @Override public String putIfAbsent(String key, String value) { return backing.putIfAbsent(key, value); }
+            @Override public boolean replace(String key, String expected, String updated) { return backing.replace(key, expected, updated); }
+            @Override public String remove(String key) { return backing.remove(key); }
+            @Override public boolean remove(String key, String expected) { return backing.remove(key, expected); }
+            @Override public boolean containsKey(String key) { return backing.containsKey(key); }
+            @Override public Map<String, String> entries() { return backing.entries(); }
+            @Override public java.util.Collection<String> values() { return backing.values(); }
+            @Override public Set<String> keys() { return backing.keys(); }
+            @Override public int size() { return backing.size(); }
+            @Override public void clear() { backing.clear(); }
+            @Override public void addChangeListener(BiConsumer<String, String> listener) { listeners.add(listener); }
+        };
+
+        RoleManager reorderedManager = new RoleManager("node-1", delayedEventsStore);
+        reorderedManager.register(crawl);
+        reorderedManager.register(index);
+        reorderedManager.register(search);
+        reorderedManager.watchAssignments();
+        reorderedManager.setRoles(Set.of("search"));
+        backing.put("node-1", "index");
+
+        // Act: deliver newer event first, then stale delayed event ("crawl") while backing holds "index"
+        for (BiConsumer<String, String> listener : listeners) {
+            listener.accept("node-1", "index");
+            listener.accept("node-1", "crawl");
+        }
+
+        // Assert
+        assertEquals(Set.of("index"), reorderedManager.activeRoles());
+        assertFalse(crawl.isRunning());
+        assertTrue(index.isRunning());
+    }
+
+    @Test
+    void stopFailureInOneRoleDoesNotPreventStoppingRemainingRoles() {
+        // Arrange
+        Role brokenCrawl = new Role() {
+            private final AtomicBoolean running = new AtomicBoolean(false);
+            @Override public String name() { return "crawl"; }
+            @Override public void start() { running.set(true); }
+            @Override public void stop() {
+                running.set(false);
+                throw new IllegalStateException("simulated stop failure");
+            }
+            @Override public boolean isRunning() { return running.get(); }
+        };
+        RoleManager isolatedManager = new RoleManager("node-1", new InMemoryCoordination().map("isolated"));
+        isolatedManager.register(brokenCrawl);
+        isolatedManager.register(index);
+        isolatedManager.register(search);
+        isolatedManager.setRoles(Set.of("crawl", "index", "search"));
+
+        // Act
+        isolatedManager.stopAll();
+
+        // Assert
+        assertTrue(isolatedManager.activeRoles().isEmpty());
+        assertFalse(index.isRunning());
+        assertFalse(search.isRunning());
     }
 
     @Test

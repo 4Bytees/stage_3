@@ -1,5 +1,6 @@
 package com.fourbytees.index.hazelcast;
 
+import com.fourbytees.common.error.StorageException;
 import com.fourbytees.common.model.BookMetadata;
 import com.fourbytees.common.model.SearchResult;
 import com.fourbytees.common.parser.BodyTokenizer;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -391,6 +393,60 @@ class HazelcastEntryProcessorAndRebuildTest {
                 }
                 assertNull(readerError.get(), "concurrent readers must not fail during generation swap: " + readerError.get());
             }
+        }
+    }
+
+    @Test
+    void awaitReceiptsFailsFastWithStorageExceptionAndCancelsStalledStages() {
+        // Arrange
+        CompletableFuture<Map<String, MutationReceipt>> stalled = new CompletableFuture<>();
+        List<CompletableFuture<Map<String, MutationReceipt>>> stages = List.of(stalled);
+
+        // Act
+        long t0 = System.nanoTime();
+        StorageException ex = assertThrows(StorageException.class,
+                () -> HazelcastIndexWriter.awaitReceipts(stages, 1, 25L));
+        long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t0);
+
+        // Assert
+        assertTrue(ex.getMessage().contains("timed out"));
+        assertTrue(stalled.isCancelled(), "stalled stage must be cancelled on timeout");
+        assertTrue(elapsedMs < 1_000L, "timeout must trigger in milliseconds, took " + elapsedMs + " ms");
+    }
+
+    @Test
+    void writerRejectsTimeoutOutOfLockLeaseBounds() {
+        // Arrange
+        try (HazelcastTestCluster cluster = new HazelcastTestCluster(1, 1)) {
+            HazelcastIndexStore store = cluster.store(0);
+            HazelcastIndexDiagnostics diag = cluster.diagnostics(0);
+
+            // Act & Assert
+            assertThrows(IllegalArgumentException.class,
+                    () -> new HazelcastIndexWriter("node-1", store, diag, 0L, 0L));
+            assertThrows(IllegalArgumentException.class,
+                    () -> new HazelcastIndexWriter("node-1", store, diag, 0L, HazelcastIndexWriter.BOOK_LOCK_LEASE_MS));
+        }
+    }
+
+    @Test
+    void searchPaginationWithPositiveOffsetAndMaxIntLimitDoesNotOverflow() throws Exception {
+        // Arrange
+        try (HazelcastTestCluster cluster = new HazelcastTestCluster(1, 1)) {
+            HazelcastIndexWriter writer = cluster.writer(0);
+            SearchBackend reader = cluster.backends.get(0).reader();
+            for (int id = 1; id <= 3; id++) {
+                writer.saveBookIndex(
+                        new BookMetadata(id, "Book " + id, "Author", "en", 2020),
+                        BodyTokenizer.tokenize("overflowguard").postings());
+            }
+
+            // Act
+            SearchResult page = reader.search("overflowguard", null, null, null, 1, Integer.MAX_VALUE);
+
+            // Assert
+            assertEquals(3, page.total());
+            assertEquals(2, page.books().size());
         }
     }
 }

@@ -72,6 +72,7 @@ export function useLiveProbe(intervalMs = 3_000): UseLiveProbeReturn {
   const [burstRunning, setBurstRunning] = useState(false);
   const mountedRef = useRef(true);
   const inFlightRef = useRef(false);
+  const burstInFlightRef = useRef(false);
 
   const recordTrace = useCallback((meta: WorkerResponseMeta) => {
     setTraces((prev) => [meta, ...prev].slice(0, MAX_HISTORY));
@@ -110,6 +111,8 @@ export function useLiveProbe(intervalMs = 3_000): UseLiveProbeReturn {
 
   const runLoadBalanceBurst = useCallback(
     async (query: string, count = 6) => {
+      if (burstInFlightRef.current) return;
+      burstInFlightRef.current = true;
       const effectiveQuery = query.trim() || 'love';
       setBurstRunning(true);
       try {
@@ -131,6 +134,7 @@ export function useLiveProbe(intervalMs = 3_000): UseLiveProbeReturn {
           }
         }
       } finally {
+        burstInFlightRef.current = false;
         if (mountedRef.current) {
           setBurstRunning(false);
         }

@@ -37,6 +37,13 @@ export class SearchApiError extends Error {
   }
 }
 
+export function isAbortError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') {
+    return false;
+  }
+  return 'name' in err && (err as { name?: unknown }).name === 'AbortError';
+}
+
 export function extractWorkerMeta(
   response: Response,
   endpoint: string,
@@ -179,13 +186,24 @@ async function requestJson<T>(
       });
     }
 
-    const data = (await response.json()) as T;
+    let data: T;
+    try {
+      data = (await response.json()) as T;
+    } catch {
+      throw new SearchApiError({
+        kind: 'server_error',
+        status: response.status,
+        errorTitle: 'Invalid JSON Response',
+        detail: `Received a malformed or non-JSON payload from ${endpoint}.`,
+        meta,
+      });
+    }
     return { data, meta };
   } catch (err) {
     if (err instanceof SearchApiError) {
       throw err;
     }
-    if (err instanceof DOMException && err.name === 'AbortError') {
+    if (isAbortError(err)) {
       if (timedOut) {
         throw new SearchApiError({
           kind: 'timeout',
@@ -249,6 +267,15 @@ export async function fetchBookById(
   signal?: AbortSignal,
   timeoutMs = DEFAULT_TIMEOUT_MS
 ): Promise<ApiSuccess<BookDto>> {
+  if (!Number.isInteger(bookId) || bookId <= 0) {
+    throw new SearchApiError({
+      kind: 'bad_request',
+      status: 400,
+      errorTitle: 'Invalid Book ID',
+      detail: 'Book ID must be a positive integer.',
+      meta: null,
+    });
+  }
   return requestJson<BookDto>(`/books/${encodeURIComponent(String(bookId))}`, {
     signal,
     timeoutMs,
@@ -285,7 +312,7 @@ export async function fetchGatewayHealth(
       timestampIso: new Date().toISOString(),
     };
   } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError' && signal?.aborted) {
+    if (isAbortError(err) && signal?.aborted) {
       throw err;
     }
     return {

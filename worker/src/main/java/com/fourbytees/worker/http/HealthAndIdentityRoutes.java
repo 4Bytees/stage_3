@@ -123,21 +123,27 @@ final class HealthAndIdentityRoutes {
         }
 
         if (clusterDiagnostics != null) {
-            ClusterDiagnosticsSupport.ReadinessStatus pr = clusterDiagnostics.checkReadinessStatus();
-            checks.put("hazelcastRunning", pr.hazelcastRunning());
-            checks.put("partitionTableInitialized", pr.partitionTableInitialized());
-            checks.put("localMemberSafe", pr.localMemberSafe());
-            checks.put("clusterSafe", pr.clusterSafe());
-            checks.put("localPartitions", pr.localPartitions());
-            checks.put("totalPartitions", pr.totalPartitions());
-            checks.put("partitionLostCount", pr.partitionLostCount());
-            if (!pr.ready()) {
-                ready = false;
-                for (String reason : pr.reasons()) {
-                    if (!reasons.contains(reason)) {
-                        reasons.add(reason);
+            try {
+                ClusterDiagnosticsSupport.ReadinessStatus pr = clusterDiagnostics.checkReadinessStatus();
+                checks.put("hazelcastRunning", pr.hazelcastRunning());
+                checks.put("partitionTableInitialized", pr.partitionTableInitialized());
+                checks.put("localMemberSafe", pr.localMemberSafe());
+                checks.put("clusterSafe", pr.clusterSafe());
+                checks.put("localPartitions", pr.localPartitions());
+                checks.put("totalPartitions", pr.totalPartitions());
+                checks.put("partitionLostCount", pr.partitionLostCount());
+                if (!pr.ready()) {
+                    ready = false;
+                    for (String reason : pr.reasons()) {
+                        if (!reasons.contains(reason)) {
+                            reasons.add(reason);
+                        }
                     }
                 }
+            } catch (RuntimeException e) {
+                checks.put("hazelcastRunning", false);
+                ready = false;
+                reasons.add("cluster diagnostics readiness check failed");
             }
         }
 

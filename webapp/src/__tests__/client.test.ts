@@ -258,4 +258,117 @@ describe('API client & header telemetry contract', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
     unmount();
   });
+
+  it('prevents overlapping concurrent runLoadBalanceBurst() executions while a burst is in flight', async () => {
+    // Arrange
+    let resolveFirstSearch: ((res: Response) => void) | null = null;
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    fetchMock.mockResolvedValueOnce(new Response('ok\n', { status: 200 }));
+
+    const { result, unmount } = renderHook(() => useLiveProbe(3_000));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const searchPayload = JSON.stringify({
+      query: 'love',
+      total: 1,
+      offset: 0,
+      limit: 1,
+      results: [],
+    });
+    const headers = {
+      'Content-Type': 'application/json',
+      'X-Worker-Id': 'worker-w2',
+      'X-Served-Version': '5',
+    };
+
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFirstSearch = resolve;
+        })
+    );
+    fetchMock.mockResolvedValueOnce(new Response(searchPayload, { status: 200, headers }));
+
+    // Act & Assert
+    await act(async () => {
+      const p1 = result.current.runLoadBalanceBurst('love', 2);
+      const p2 = result.current.runLoadBalanceBurst('love', 2);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      resolveFirstSearch!(new Response(searchPayload, { status: 200, headers }));
+      await Promise.all([p1, p2]);
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    unmount();
+  });
+
+  it('classifies invalid JSON on HTTP 200 as server_error while preserving response metadata', async () => {
+    // Arrange
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    fetchMock.mockResolvedValueOnce(
+      new Response('<html>unexpected html</html>', {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html',
+          'X-Worker-Id': 'worker-w2',
+          'X-Served-Version': '7',
+        },
+      })
+    );
+
+    // Act
+    let caught: unknown;
+    try {
+      await searchBooks({ q: 'love', author: '', language: '', year: '', offset: 0, limit: 10 });
+    } catch (err) {
+      caught = err;
+    }
+
+    // Assert
+    expect(caught).toBeInstanceOf(SearchApiError);
+    const apiErr = caught as SearchApiError;
+    expect(apiErr.kind).toBe('server_error');
+    expect(apiErr.meta?.workerId).toBe('worker-w2');
+    expect(apiErr.meta?.servedVersion).toBe('7');
+  });
+
+  it('recognizes cross-realm AbortError on caller cancellation without misclassifying as network_error', async () => {
+    // Arrange
+    const controller = new AbortController();
+    const crossRealmAbort = Object.assign(new Error('Aborted'), { name: 'AbortError' });
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    fetchMock.mockImplementationOnce(() => {
+      controller.abort();
+      return Promise.reject(crossRealmAbort);
+    });
+
+    // Act
+    let caught: unknown;
+    try {
+      await searchBooks(
+        { q: 'love', author: '', language: '', year: '', offset: 0, limit: 10 },
+        controller.signal
+      );
+    } catch (err) {
+      caught = err;
+    }
+
+    // Assert
+    expect(caught).toBe(crossRealmAbort);
+    expect(caught).not.toBeInstanceOf(SearchApiError);
+  });
+
+  it('rejects non-positive or non-integer book IDs in fetchBookById without calling fetch', async () => {
+    // Arrange
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+
+    // Act & Assert
+    await expect(fetchBookById(0)).rejects.toThrow();
+    await expect(fetchBookById(-5)).rejects.toThrow();
+    await expect(fetchBookById(1.5)).rejects.toThrow();
+    await expect(fetchBookById(Number.NaN)).rejects.toThrow();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

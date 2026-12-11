@@ -149,6 +149,60 @@ class WorkerConsulLifecycleTest {
         }
     }
 
+    @Test
+    void workerReRegistersAfterConsulReturns404OnDeregister() throws Exception {
+        // Arrange
+        List<String> consulCalls = new CopyOnWriteArrayList<>();
+        HttpServer mockConsul = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        mockConsul.createContext("/", exchange -> {
+            String path = exchange.getRequestURI().getRawPath();
+            consulCalls.add(exchange.getRequestMethod() + " " + path);
+            int status = path.contains("/deregister/") ? 404 : 200;
+            exchange.sendResponseHeaders(status, -1);
+            exchange.close();
+        });
+        mockConsul.start();
+
+        int httpPort = freePort();
+        int consulPort = mockConsul.getAddress().getPort();
+        String oldDbPath = System.getProperty("SQLITE_DB_PATH");
+        System.setProperty("SQLITE_DB_PATH", tempDir.resolve("deregister-404.db").toString());
+
+        WorkerApp app = null;
+        try {
+            WorkerConfig config = new WorkerConfig(httpPort, Set.of("search"), "local-sqlite", "hazelcast",
+                    tempDir.resolve("datalake3").toString(), "vm://noop", 60_000, 3,
+                    false, true, 0L, "worker-404-1", "node-404",
+                    true, "127.0.0.1", consulPort, "127.0.0.1", httpPort);
+            app = new WorkerApp(config, new NodeIdentity("node-404", "node-404", "127.0.0.1",
+                    1L, Instant.now()), new InMemoryCoordination(), null, new NoopJms(),
+                    id -> new BookSource.Fetched("", ""), 150L);
+            app.start();
+            assertTrue(app.isConsulRegistered());
+
+            HttpClient client = HttpClient.newHttpClient();
+
+            // Act: disable search while Consul returns 404 on deregister, then re-enable search
+            assertEquals(200, putRoles(client, httpPort, "{\"roles\":[\"crawl\"]}").statusCode());
+            assertFalse(app.isConsulRegistered(), "404 on deregister must clear consulRegistered state");
+
+            assertEquals(200, putRoles(client, httpPort, "{\"roles\":[\"search\"]}").statusCode());
+
+            // Assert
+            assertTrue(app.isConsulRegistered(), "worker must re-register cleanly after 404 deregister");
+            assertEquals(List.of(
+                    "PUT /v1/agent/service/register",
+                    "PUT /v1/agent/service/deregister/worker-404-1",
+                    "PUT /v1/agent/service/register"
+            ), consulCalls);
+        } finally {
+            if (app != null) app.stop();
+            mockConsul.stop(0);
+            if (oldDbPath == null) System.clearProperty("SQLITE_DB_PATH");
+            else System.setProperty("SQLITE_DB_PATH", oldDbPath);
+        }
+    }
+
     private static HttpResponse<String> putRoles(HttpClient client, int port, String jsonBody) throws Exception {
         return client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/internal/roles"))
                 .header("Content-Type", "application/json")

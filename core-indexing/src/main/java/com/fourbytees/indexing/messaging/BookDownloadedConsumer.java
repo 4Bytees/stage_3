@@ -20,6 +20,7 @@ public class BookDownloadedConsumer implements Runnable {
     private static final Logger log = LoggerFactory.getLogger(BookDownloadedConsumer.class);
     static final long INITIAL_RECONNECT_DELAY_MS = 1_000L;
     static final long MAX_RECONNECT_DELAY_MS = 30_000L;
+    static final long MIN_RECEIVE_TIMEOUT_MS = 100L;
 
     private final JmsSupplier jms;
     private final IndexingConfig config;
@@ -40,12 +41,11 @@ public class BookDownloadedConsumer implements Runnable {
         while (running.get() && !Thread.currentThread().isInterrupted()) {
             try {
                 consumeUntilStopped();
-            } catch (JMSException e) {
-                log.warn("JMS consumer lost its connection ({}); reconnecting in {} ms.", e.toString(), reconnectDelayMs);
-                sleep(reconnectDelayMs);
-                reconnectDelayMs = nextReconnectDelay(reconnectDelayMs);
-            } catch (RuntimeException e) {
-                log.warn("JMS consumer error ({}); reconnecting in {} ms.", e.toString(), reconnectDelayMs);
+            } catch (JMSException | RuntimeException e) {
+                if (!running.get() || Thread.currentThread().isInterrupted()) {
+                    break;
+                }
+                log.warn("JMS consumer connection error ({}); reconnecting in {} ms.", e.toString(), reconnectDelayMs);
                 sleep(reconnectDelayMs);
                 reconnectDelayMs = nextReconnectDelay(reconnectDelayMs);
             }
@@ -60,9 +60,10 @@ public class BookDownloadedConsumer implements Runnable {
         return currentDelayMs * 2;
     }
 
-    private void consumeUntilStopped() throws JMSException {
+    void consumeUntilStopped() throws JMSException {
         Connection connection = jms.openDedicatedConnection();
         Session session = null;
+        long receiveTimeoutMs = Math.max(MIN_RECEIVE_TIMEOUT_MS, config.receiveTimeoutMs);
         try {
             session = connection.createSession(false, Session.CLIENT_ACKNOWLEDGE);
             Destination queue = session.createQueue(SystemConstants.QUEUE_BOOKS_DOWNLOADED);
@@ -70,7 +71,7 @@ public class BookDownloadedConsumer implements Runnable {
                 log.info("JMS consumer listening on {}", SystemConstants.QUEUE_BOOKS_DOWNLOADED);
                 reconnectDelayMs = INITIAL_RECONNECT_DELAY_MS;
                 while (running.get() && !Thread.currentThread().isInterrupted()) {
-                    Message message = consumer.receive(config.receiveTimeoutMs);
+                    Message message = consumer.receive(receiveTimeoutMs);
                     if (message instanceof TextMessage text) {
                         process(session, text);
                     } else if (message != null) {
@@ -81,14 +82,19 @@ public class BookDownloadedConsumer implements Runnable {
                 }
             }
         } finally {
-            if (session != null) {
-                try {
-                    session.close();
-                } catch (JMSException ignored) {
-                    // closing a broken session
-                }
-            }
+            closeSessionQuietly(session);
             JmsSupplier.closeQuietly(connection);
+        }
+    }
+
+    private static void closeSessionQuietly(Session session) {
+        if (session == null) {
+            return;
+        }
+        try {
+            session.close();
+        } catch (Exception ignored) {
+            // closing a broken session must never skip connection cleanup
         }
     }
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { searchBooks, SearchApiError } from '../api/client';
+import { isAbortError, searchBooks, SearchApiError } from '../api/client';
 import {
   DEFAULT_SEARCH_PARAMS,
   type SearchQueryParams,
@@ -91,12 +91,15 @@ export function useSearch(onTrace?: (meta: WorkerResponseMeta) => void): UseSear
 
     searchBooks(target, controller.signal)
       .then((res) => {
+        if (controller.signal.aborted) {
+          return;
+        }
         setResult(res.data);
         setMeta(res.meta);
         onTraceRef.current?.(res.meta);
       })
       .catch((err: unknown) => {
-        if (err instanceof DOMException && err.name === 'AbortError') {
+        if (controller.signal.aborted || isAbortError(err)) {
           return;
         }
         if (err instanceof SearchApiError) {
@@ -106,7 +109,18 @@ export function useSearch(onTrace?: (meta: WorkerResponseMeta) => void): UseSear
             setMeta(err.meta);
             onTraceRef.current?.(err.meta);
           }
+          return;
         }
+        setError(
+          new SearchApiError({
+            kind: 'server_error',
+            status: 0,
+            errorTitle: 'Unexpected Search Error',
+            detail: 'An unexpected client error occurred while executing the search.',
+            meta: null,
+          })
+        );
+        setResult(null);
       })
       .finally(() => {
         if (!controller.signal.aborted) {

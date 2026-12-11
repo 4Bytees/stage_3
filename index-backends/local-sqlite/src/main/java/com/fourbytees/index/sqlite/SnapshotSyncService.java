@@ -10,7 +10,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.time.Duration;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.LongFunction;
 
@@ -45,8 +47,8 @@ public final class SnapshotSyncService {
 
     SnapshotSyncService(SqliteStore store, SqliteSearchBackend reader, String snapshotUrlTemplate,
                         LongFunction<Announcement> resolver, Duration downloadTimeout) {
-        this.store = store;
-        this.reader = reader;
+        this.store = Objects.requireNonNull(store, "SqliteStore must not be null");
+        this.reader = Objects.requireNonNull(reader, "SqliteSearchBackend must not be null");
         this.snapshotUrlTemplate = snapshotUrlTemplate;
         this.resolver = resolver;
         if (downloadTimeout == null || downloadTimeout.isZero() || downloadTimeout.isNegative()) {
@@ -75,14 +77,18 @@ public final class SnapshotSyncService {
             return false;
         }
         Announcement ann = announcementFor(targetVersion);
-        if (ann == null) {
-            log.warn("No announcement or URL template for snapshot v{}; cannot download", targetVersion);
+        if (ann == null || ann.url() == null || ann.url().isBlank()) {
+            log.warn("No valid announcement or URL template for snapshot v{}; cannot download", targetVersion);
+            return false;
+        }
+        URI uri = parseHttpUri(ann.url(), targetVersion);
+        if (uri == null) {
             return false;
         }
         Path tmp = Path.of(store.path() + ".download-v" + targetVersion + "-" + UUID.randomUUID() + ".db");
         long t0 = System.nanoTime();
         try {
-            HttpRequest request = HttpRequest.newBuilder().uri(URI.create(ann.url()))
+            HttpRequest request = HttpRequest.newBuilder().uri(uri)
                     .timeout(downloadTimeout).GET().build();
             HttpResponse<Path> response = DeadlineHttpClient.sendToFile(httpClient, request, tmp, downloadTimeout);
             if (response.statusCode() != 200) {
@@ -96,9 +102,23 @@ public final class SnapshotSyncService {
                 log.warn("Snapshot v{} rejected: size {} (expected {})", targetVersion, size, ann.sizeBytes());
                 return false;
             }
-            if (ann.sha256() != null && !ann.sha256().equalsIgnoreCase(SnapshotStore.sha256(tmp))) {
+            if (ann.sha256() != null && !ann.sha256().isBlank()
+                    && !ann.sha256().equalsIgnoreCase(SnapshotStore.sha256(tmp))) {
                 log.warn("Snapshot v{} rejected: SHA-256 mismatch (corrupt download); keeping v{}",
                         targetVersion, reader.servedVersion());
+                return false;
+            }
+            try {
+                SqliteStore.validateSnapshotDatabase(tmp);
+            } catch (SQLException e) {
+                log.warn("Snapshot v{} rejected: invalid SQLite structure ({}); keeping v{}",
+                        targetVersion, e.getMessage(), reader.servedVersion());
+                return false;
+            }
+            long currentServed = reader.servedVersion();
+            if (targetVersion <= currentServed) {
+                log.info("Skipping downloaded snapshot v{} because local served version already advanced to v{}",
+                        targetVersion, currentServed);
                 return false;
             }
             long tSwap = System.nanoTime();
@@ -121,6 +141,21 @@ public final class SnapshotSyncService {
             } catch (Exception ignored) {
                 // best-effort cleanup
             }
+        }
+    }
+
+    private static URI parseHttpUri(String rawUrl, long targetVersion) {
+        try {
+            URI uri = URI.create(rawUrl.trim());
+            String scheme = uri.getScheme();
+            if (scheme == null || (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme))) {
+                log.warn("Rejected snapshot v{} URL '{}' with unsupported scheme", targetVersion, rawUrl);
+                return null;
+            }
+            return uri;
+        } catch (IllegalArgumentException e) {
+            log.warn("Rejected malformed snapshot v{} URL '{}'", targetVersion, rawUrl);
+            return null;
         }
     }
 }

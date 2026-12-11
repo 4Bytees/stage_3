@@ -4,6 +4,8 @@ import com.hazelcast.cluster.Member;
 import com.hazelcast.core.HazelcastInstance;
 import com.hazelcast.partition.Partition;
 import com.hazelcast.partition.PartitionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +16,8 @@ import java.util.Set;
  * partition assignment completeness, local/cluster safety, and unrecovered critical partition loss.
  */
 final class HazelcastReadinessEvaluator {
+    private static final Logger log = LoggerFactory.getLogger(HazelcastReadinessEvaluator.class);
+
     private final HazelcastInstance hazelcast;
     private final HazelcastIndexConfig config;
     private final HazelcastPartitionListener partitionListener;
@@ -96,7 +100,8 @@ final class HazelcastReadinessEvaluator {
                     partitionListener.partitionLostCount(), criticalLost, reasons
             );
         } catch (RuntimeException e) {
-            reasons.add("partition readiness check failed: " + e.getMessage());
+            log.warn("Partition readiness evaluation failed: {}", e.toString());
+            reasons.add("partition readiness check failed");
             return new HazelcastIndexDiagnostics.ReadinessReport(false, false, false, false, false,
                     0, config.minClusterMembers(), 0, 0, 0,
                     partitionListener.partitionLostCount(), partitionListener.criticalPartitionLostCount(), reasons);

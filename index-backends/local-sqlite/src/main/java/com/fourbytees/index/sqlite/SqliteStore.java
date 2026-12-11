@@ -19,6 +19,7 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 
 /** Schema and write operations of one SQLite index file (Stage 2 SqliteRepository, without Hazelcast). */
@@ -31,6 +32,9 @@ public class SqliteStore {
     private final Gson gson = new Gson();
 
     public SqliteStore(String dbFilePath) {
+        if (dbFilePath == null || dbFilePath.isBlank()) {
+            throw new IllegalArgumentException("SQLite dbFilePath must not be null or blank");
+        }
         this.dbFilePath = dbFilePath;
         this.jdbcUrl = "jdbc:sqlite:" + dbFilePath;
         SQLiteConfig cfg = new SQLiteConfig();
@@ -70,6 +74,7 @@ public class SqliteStore {
 
     /** Idempotent: previous rows of the book are replaced in a single transaction. */
     public void saveBookIndex(BookMetadata meta, Map<String, List<Integer>> postings) throws SQLException {
+        Objects.requireNonNull(meta, "BookMetadata must not be null");
         try (Connection conn = openConnection()) {
             conn.setAutoCommit(false);
             try {
@@ -93,21 +98,59 @@ public class SqliteStore {
                     }
                     insBook.executeUpdate();
                 }
-                try (PreparedStatement insPost = conn.prepareStatement(
-                        "INSERT INTO postings (term, book_id, freq, positions) VALUES (?, ?, ?, ?)")) {
-                    for (Map.Entry<String, List<Integer>> entry : postings.entrySet()) {
-                        insPost.setString(1, entry.getKey());
-                        insPost.setInt(2, meta.bookId());
-                        insPost.setInt(3, entry.getValue().size());
-                        insPost.setString(4, gson.toJson(entry.getValue()));
-                        insPost.addBatch();
+                if (postings != null && !postings.isEmpty()) {
+                    try (PreparedStatement insPost = conn.prepareStatement(
+                            "INSERT INTO postings (term, book_id, freq, positions) VALUES (?, ?, ?, ?)")) {
+                        boolean hasValidRows = false;
+                        for (Map.Entry<String, List<Integer>> entry : postings.entrySet()) {
+                            String term = entry.getKey();
+                            List<Integer> positions = entry.getValue();
+                            if (term == null || term.isEmpty() || positions == null || positions.isEmpty()) {
+                                continue;
+                            }
+                            insPost.setString(1, term);
+                            insPost.setInt(2, meta.bookId());
+                            insPost.setInt(3, positions.size());
+                            insPost.setString(4, gson.toJson(positions));
+                            insPost.addBatch();
+                            hasValidRows = true;
+                        }
+                        if (hasValidRows) {
+                            insPost.executeBatch();
+                        }
                     }
-                    insPost.executeBatch();
                 }
                 conn.commit();
             } catch (SQLException e) {
-                conn.rollback();
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackFailure) {
+                    e.addSuppressed(rollbackFailure);
+                }
                 throw e;
+            }
+        }
+    }
+
+    static void validateSnapshotDatabase(Path candidateDb) throws SQLException {
+        if (candidateDb == null || !Files.isRegularFile(candidateDb)) {
+            throw new SQLException("Snapshot file does not exist: " + candidateDb);
+        }
+        SQLiteConfig roCfg = new SQLiteConfig();
+        roCfg.setReadOnly(true);
+        roCfg.setBusyTimeout(BUSY_TIMEOUT_MS);
+        try (Connection conn = DriverManager.getConnection("jdbc:sqlite:" + candidateDb.toAbsolutePath(), roCfg.toProperties());
+             Statement stmt = conn.createStatement()) {
+            try (ResultSet rs = stmt.executeQuery("PRAGMA quick_check(1);")) {
+                if (!rs.next() || !"ok".equalsIgnoreCase(rs.getString(1))) {
+                    throw new SQLException("SQLite quick_check failed for snapshot " + candidateDb);
+                }
+            }
+            try (ResultSet rs = stmt.executeQuery(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('books', 'postings');")) {
+                if (!rs.next() || rs.getInt(1) < 2) {
+                    throw new SQLException("Snapshot missing required index schema tables (books, postings): " + candidateDb);
+                }
             }
         }
     }
@@ -118,6 +161,10 @@ public class SqliteStore {
      * old or the new content, never a partial index.
      */
     public void replaceContentsFrom(String sourceDbFilePath) throws SQLException {
+        if (sourceDbFilePath == null || sourceDbFilePath.isBlank()) {
+            throw new IllegalArgumentException("Source SQLite dbFilePath must not be null or blank");
+        }
+        validateSnapshotDatabase(Path.of(sourceDbFilePath));
         try (Connection conn = openConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute("PRAGMA busy_timeout=" + BUSY_TIMEOUT_MS + ";");
             try (PreparedStatement attach = conn.prepareStatement("ATTACH DATABASE ? AS replacement")) {

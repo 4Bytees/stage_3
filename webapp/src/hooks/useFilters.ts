@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchFilters, SearchApiError } from '../api/client';
+import { fetchFilters, isAbortError, SearchApiError } from '../api/client';
 import type { FiltersResponseDto, WorkerResponseMeta } from '../types/search';
 
 export interface UseFiltersState {
@@ -30,12 +30,18 @@ export function useFilters(onTrace?: (meta: WorkerResponseMeta) => void): UseFil
 
     fetchFilters(controller.signal)
       .then((res) => {
-        setData(res.data);
+        if (controller.signal.aborted) {
+          return;
+        }
+        setData({
+          languages: Array.isArray(res.data?.languages) ? res.data.languages : [],
+          years: Array.isArray(res.data?.years) ? res.data.years : [],
+        });
         setLastMeta(res.meta);
         onTraceRef.current?.(res.meta);
       })
       .catch((err: unknown) => {
-        if (err instanceof DOMException && err.name === 'AbortError') {
+        if (controller.signal.aborted || isAbortError(err)) {
           return;
         }
         if (err instanceof SearchApiError) {

@@ -20,10 +20,11 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -35,7 +36,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class HazelcastIndexWriter implements IndexWriter, AutoCloseable {
     private static final Logger log = LoggerFactory.getLogger(HazelcastIndexWriter.class);
-    private static final long BOOK_LOCK_LEASE_MS = 60_000L;
+    static final long BOOK_LOCK_LEASE_MS = 60_000L;
+    static final long DEFAULT_MUTATION_TIMEOUT_MS = 30_000L;
     static final long DEFAULT_GENERATION_GRACE_MS = 5_000L;
 
     public record BookMutationSummary(
@@ -53,18 +55,29 @@ public final class HazelcastIndexWriter implements IndexWriter, AutoCloseable {
     private final HazelcastIndexStore store;
     private final HazelcastIndexDiagnostics diagnostics;
     private final long generationGraceMs;
+    private final long mutationTimeoutMs;
     private final ScheduledExecutorService cleanupExecutor;
 
     public HazelcastIndexWriter(String localNodeId, HazelcastIndexStore store, HazelcastIndexDiagnostics diagnostics) {
-        this(localNodeId, store, diagnostics, DEFAULT_GENERATION_GRACE_MS);
+        this(localNodeId, store, diagnostics, DEFAULT_GENERATION_GRACE_MS, DEFAULT_MUTATION_TIMEOUT_MS);
     }
 
     HazelcastIndexWriter(String localNodeId, HazelcastIndexStore store, HazelcastIndexDiagnostics diagnostics,
                          long generationGraceMs) {
+        this(localNodeId, store, diagnostics, generationGraceMs, DEFAULT_MUTATION_TIMEOUT_MS);
+    }
+
+    HazelcastIndexWriter(String localNodeId, HazelcastIndexStore store, HazelcastIndexDiagnostics diagnostics,
+                         long generationGraceMs, long mutationTimeoutMs) {
+        if (mutationTimeoutMs <= 0L || mutationTimeoutMs >= BOOK_LOCK_LEASE_MS) {
+            throw new IllegalArgumentException(
+                    "Mutation timeout must be in (0, " + BOOK_LOCK_LEASE_MS + ") ms, got " + mutationTimeoutMs);
+        }
         this.localNodeId = localNodeId;
         this.store = store;
         this.diagnostics = diagnostics;
         this.generationGraceMs = Math.max(0L, generationGraceMs);
+        this.mutationTimeoutMs = mutationTimeoutMs;
         this.cleanupExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "hz-gen-cleanup-" + localNodeId);
             t.setDaemon(true);
@@ -156,7 +169,14 @@ public final class HazelcastIndexWriter implements IndexWriter, AutoCloseable {
                 if (finished.get()) {
                     throw new IllegalStateException("RebuildSession for generation " + stagingGen + " is already closed");
                 }
-                writeBookToGeneration(stagingGen, meta, postings, true);
+                try {
+                    writeBookToGeneration(stagingGen, meta, postings, true);
+                } catch (StorageException e) {
+                    throw e;
+                } catch (RuntimeException e) {
+                    throw new StorageException("Hazelcast rebuild upsert failed for book "
+                            + (meta != null ? meta.bookId() : -1), e);
+                }
             }
 
             @Override
@@ -297,7 +317,7 @@ public final class HazelcastIndexWriter implements IndexWriter, AutoCloseable {
             UpsertPostingsEntryProcessor processor = new UpsertPostingsEntryProcessor(bookId, partitionFreqs);
             stages.add(postingsMap.submitToKeys(keys, processor).toCompletableFuture());
         }
-        return awaitReceipts(stages, termFreqs.size());
+        return awaitReceipts(stages, termFreqs.size(), mutationTimeoutMs);
     }
 
     private List<MutationReceipt> removeTermsPartitioned(IMap<String, TermPostings> postingsMap,
@@ -315,26 +335,43 @@ public final class HazelcastIndexWriter implements IndexWriter, AutoCloseable {
         for (Set<String> keys : byPartition.values()) {
             stages.add(postingsMap.submitToKeys(keys, remover).toCompletableFuture());
         }
-        return awaitReceipts(stages, staleTerms.size());
+        return awaitReceipts(stages, staleTerms.size(), mutationTimeoutMs);
     }
 
-    private static List<MutationReceipt> awaitReceipts(List<CompletableFuture<Map<String, MutationReceipt>>> stages,
-                                                       int expectedSize) {
+    static List<MutationReceipt> awaitReceipts(List<CompletableFuture<Map<String, MutationReceipt>>> stages,
+                                               int expectedSize,
+                                               long timeoutMs) {
+        long deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs);
         List<MutationReceipt> out = new ArrayList<>(expectedSize);
         for (CompletableFuture<Map<String, MutationReceipt>> stage : stages) {
+            long remainingNanos = Math.max(1L, deadlineNanos - System.nanoTime());
             try {
-                Map<String, MutationReceipt> batch = stage.join();
+                Map<String, MutationReceipt> batch = stage.get(remainingNanos, TimeUnit.NANOSECONDS);
                 if (batch != null) {
                     out.addAll(batch.values());
                 }
-            } catch (CompletionException e) {
+            } catch (TimeoutException e) {
+                cancelAllQuietly(stages);
+                throw new StorageException("Hazelcast partition mutation timed out after " + timeoutMs + " ms", e);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                cancelAllQuietly(stages);
+                throw new StorageException("Interrupted while awaiting Hazelcast partition mutation", e);
+            } catch (ExecutionException e) {
+                cancelAllQuietly(stages);
                 if (e.getCause() instanceof RuntimeException re) {
                     throw re;
                 }
-                throw e;
+                throw new StorageException("Hazelcast partition mutation failed", e.getCause());
             }
         }
         return out;
+    }
+
+    private static void cancelAllQuietly(List<CompletableFuture<Map<String, MutationReceipt>>> stages) {
+        for (CompletableFuture<Map<String, MutationReceipt>> stage : stages) {
+            stage.cancel(true);
+        }
     }
 
     private void scheduleGenerationDestroy(long previousGen) {

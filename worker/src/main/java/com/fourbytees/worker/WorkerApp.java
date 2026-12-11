@@ -244,13 +244,15 @@ public final class WorkerApp {
         });
         publishLoop.scheduleWithFixedDelay(() -> {
             try {
-                if (!roles.isActive(SystemConstants.ROLE_INDEX)) return;
+                if (stopped || !roles.isActive(SystemConstants.ROLE_INDEX)) return;
                 if (coordination.indexVersion().current() <= snapshotSupport.publishedSnapshotVersion()) return;
                 rebuilder.rebuild();
             } catch (IndexRebuilder.RebuildInProgressException e) {
                 // another node is publishing: fine
             } catch (Exception e) {
-                log.warn("Automatic snapshot publication failed: {}", e.toString());
+                if (!stopped) {
+                    log.warn("Automatic snapshot publication failed: {}", e.toString());
+                }
             }
         }, intervalMs, intervalMs, TimeUnit.MILLISECONDS);
         log.info("Automatic snapshot publisher every {} ms", intervalMs);
@@ -258,10 +260,8 @@ public final class WorkerApp {
 
     public void stop() {
         stopped = true;
-        ScheduledExecutorService consulLoop = consulSyncLoop;
-        if (consulLoop != null) {
-            consulLoop.shutdownNow();
-        }
+        shutdownExecutor(consulSyncLoop, 1_000L);
+        shutdownExecutor(publishLoop, 2_000L);
         synchronized (consulLock) {
             if (consulRegistered && consulRegistrar != null) {
                 try {
@@ -272,22 +272,34 @@ public final class WorkerApp {
                 consulRegistered = false;
             }
         }
-        try {
-            roles.stopAll();
-        } catch (RuntimeException e) {
-            log.warn("Error stopping roles: {}", e.toString());
-        }
+        runQuietly("roles.stopAll", roles::stopAll);
         Javalin server = javalin;
         if (server != null) {
-            server.stop();
+            runQuietly("javalin.stop", server::stop);
         }
-        ScheduledExecutorService pubLoop = publishLoop;
-        if (pubLoop != null) {
-            pubLoop.shutdownNow();
+        runQuietly("rebuilder.shutdown", rebuilder::shutdown);
+        runQuietly("backend.close", backend::close);
+        runQuietly("jms.close", jms::close);
+    }
+
+    private static void shutdownExecutor(ScheduledExecutorService executor, long awaitMs) {
+        if (executor == null) {
+            return;
         }
-        rebuilder.shutdown();
-        backend.close();
-        jms.close();
+        executor.shutdownNow();
+        try {
+            executor.awaitTermination(awaitMs, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static void runQuietly(String step, Runnable action) {
+        try {
+            action.run();
+        } catch (RuntimeException e) {
+            log.warn("Error during worker shutdown step {}: {}", step, e.toString());
+        }
     }
 
     boolean isPublishLoopActive() {

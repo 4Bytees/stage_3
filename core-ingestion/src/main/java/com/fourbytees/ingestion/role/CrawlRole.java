@@ -23,6 +23,8 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class CrawlRole implements Role {
     private static final Logger log = LoggerFactory.getLogger(CrawlRole.class);
+    private static final long MIN_POLL_MS = 1L;
+    private static final long MIN_OUTBOX_SWEEP_MS = 10L;
 
     private final NodeIdentity identity;
     private final CrawlTaskQueue queue;
@@ -73,8 +75,8 @@ public class CrawlRole implements Role {
         this.workerId = workerId;
         this.nodeHost = nodeHost;
         this.threads = Math.max(1, threads);
-        this.pollMs = pollMs;
-        this.outboxSweepMs = outboxSweepMs;
+        this.pollMs = Math.max(MIN_POLL_MS, pollMs);
+        this.outboxSweepMs = Math.max(MIN_OUTBOX_SWEEP_MS, outboxSweepMs);
     }
 
     @Override public String name() { return SystemConstants.ROLE_CRAWL; }
@@ -101,14 +103,19 @@ public class CrawlRole implements Role {
     public synchronized void stop() {
         if (!running.compareAndSet(true, false)) return;
         for (Thread t : workers) t.interrupt();
+        boolean interrupted = false;
         for (Thread t : workers) {
             try {
                 t.join(3000);
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+                interrupted = true;
+                break;
             }
         }
         workers.clear();
+        if (interrupted) {
+            Thread.currentThread().interrupt();
+        }
         log.info("Role crawl stopped");
     }
 
@@ -141,6 +148,9 @@ public class CrawlRole implements Role {
         while (running.get()) {
             try {
                 Thread.sleep(outboxSweepMs);
+                if (!running.get()) {
+                    return;
+                }
                 int n = outbox.publishPending();
                 if (n > 0) log.info("Outbox sweeper published {} pending events", n);
             } catch (InterruptedException e) {
@@ -196,6 +206,9 @@ public class CrawlRole implements Role {
     }
 
     private static void sleepQuietly(long ms) {
+        if (ms <= 0L) {
+            return;
+        }
         try {
             Thread.sleep(ms);
         } catch (InterruptedException e) {
