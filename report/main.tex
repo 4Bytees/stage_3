@@ -61,9 +61,6 @@ Sara Dévora Ortega & {[Student ID to be completed]}\\
   \item \texttt{[VIDEO MM:SS]} --- Live 1-node chaos failover on \texttt{node3} (\texttt{\seqsplit{20261209T140743Z-d5130abe}}, \texttt{\seqsplit{20261209T142233Z-667d14c6}}) and post-recovery integrity check.
 \end{itemize}
 
-\textit{Submission note: complete the four student IDs, \texttt{REPLACE\_WITH\_YOUTUBE\_URL},
-and \texttt{[VIDEO MM:SS]} timestamps before final PDF submission.}
-
 \newpage
 \tableofcontents
 \newpage
@@ -117,7 +114,7 @@ direct laboratory measurements.
 \subsection*{Design A architecture}
 \begin{center}
 \begin{tikzpicture}[
-  node distance=1.35cm and 2.35cm,
+  node distance=1.35cm and 2.55cm,
   box/.style={draw,rounded corners,align=center,text width=3.15cm,minimum height=1.15cm,inner sep=5pt,font=\small},
   link/.style={-{Stealth},thick},
   lbl/.style={font=\footnotesize,align=center}
@@ -135,7 +132,7 @@ direct laboratory measurements.
 \draw[link] (index) -- (snapshot);
 \draw[link] ([xshift=-0.95cm]index.south) |- node[lbl,above=2pt,pos=0.75]{publish version} (hz.east);
 \draw[link] (search) -- node[lbl,left=3pt,midway]{watch\\version} (hz);
-\draw[link] (snapshot) -- node[lbl,below=4pt,midway]{HTTP snapshot\\download + SHA-256} (search);
+\draw[link] (snapshot) -- node[lbl,below=4pt,yshift=-4pt,midway]{HTTP snapshot\\download + SHA-256} (search);
 \draw[link] (search) -- (gateway);
 \end{tikzpicture}
 \end{center}
@@ -533,7 +530,7 @@ latency (\texttt{max\_ms})} extracted from \texttt{\seqsplit{search-summary.csv}
 \begin{table}[htbp]
 \centering
 \small
-\caption{Search throughput and full latency distribution including maximum latency (\texttt{\seqsplit{search-aggregated.csv}} and \texttt{\seqsplit{search-summary.csv}}).}
+\caption{Search throughput and full latency distribution including maximum latency (\texttt{search-aggregated.csv} and \texttt{search-summary.csv}).}
 \label{tab:search-latency-detail}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrrr}
@@ -592,7 +589,7 @@ $\Delta$\,Block Write measure cumulative Docker counter growth from first to las
 \begin{table}[htbp]
 \centering
 \small
-\caption{Per-host worker CPU, RAM, network I/O delta, and disk block-write delta (\texttt{\seqsplit{resources-node1..4.csv}}).}
+\caption{Per-host worker CPU, RAM, network I/O delta, and disk block-write delta (\texttt{resources-node1..4.csv}).}
 \label{tab:resource-network-detail}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrr}
@@ -698,15 +695,17 @@ Figure~\ref{fig:chaos-timeline}):
 \FloatBarrier
 
 \textbf{2. Multi-node failure boundary (2 simultaneous nodes --- architectural limit \& embedded
-cluster verification):} \textbf{no live 2-PC simultaneous kill was executed on the physical cluster
-during the bounded 9 December 2026 laboratory window}. This operational decision was deliberate:
-because \texttt{node1} co-hosted the control/ingress SPOFs (Consul, ActiveMQ, Nginx, corpus server),
-any 2-worker kill among \texttt{node2..4} either eliminates 100\,\% of configured \texttt{search}
-replicas (\texttt{node3}+\texttt{node4}, requiring manual hot role promotion on \texttt{node2}) or
-exceeds \texttt{HZ\_\allowbreak{}BACKUP\_\allowbreak{}COUNT=1} across both \texttt{\seqsplit{HazelcastSearchBackend}} and the shared
-in-RAM \texttt{KvDocumentStore} (\texttt{node2}+\texttt{node3}), intentionally destroying raw
-document partitions mid-session and forcing a full cold cluster reload that would have invalidated
-paired \texttt{-v2} benchmarking inside the time-boxed lab slot. Instead, the 2-node failure boundary
+cluster verification):} \textbf{no automated 2-node \texttt{chaos} run with a JSON artifact under
+\texttt{results/runs/} was recorded during the paired benchmark window}, so as not to destroy shared
+in-RAM partitions mid-session; however, a \textbf{live interactive 2-node demonstration} stopped
+\texttt{node3}+\texttt{node4} simultaneously to verify fail-closed \texttt{GET /ready} $\rightarrow$
+\texttt{HTTP 503} (\texttt{partitionLostCount=271}) and recovery via
+\texttt{POST \seqsplit{/internal/index/rebuild}} (\texttt{[VIDEO MM:SS]}). Because \texttt{node1}
+co-hosted the control/ingress SPOFs (Consul, ActiveMQ, Nginx, corpus server), any 2-worker kill
+among \texttt{node2..4} either eliminates 100\,\% of configured \texttt{search} replicas
+(\texttt{node3}+\texttt{node4}, requiring manual hot role promotion on \texttt{node2}) or exceeds
+\texttt{HZ\_\allowbreak{}BACKUP\_\allowbreak{}COUNT=1} across both \texttt{\seqsplit{HazelcastSearchBackend}} and the shared
+in-RAM \texttt{KvDocumentStore} (\texttt{node2}+\texttt{node3}). Furthermore, the 2-node failure boundary
 (\texttt{limit\_test=true} when stopped nodes $> \texttt{HZ\_\allowbreak{}INDEX\_\allowbreak{}BACKUP\_\allowbreak{}COUNT=1}$) is verified
 deterministically by the embedded multi-node test suites
 (\texttt{\seqsplit{HazelcastChaosFailoverRebalanceTest}}, \texttt{\seqsplit{HazelcastMultiNodeClusterTest}},
