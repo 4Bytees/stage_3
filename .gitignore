@@ -11,9 +11,27 @@ activemq-data/
 .DS_Store
 Thumbs.db
 *.log
+# Track the 8 official Stage 3 campaign runs and report/generated/ artifacts;
+# exclude ad-hoc local runs and raw per-request load trace > 20 MB (unused by RunLoader).
 results/runs/*
 !results/runs/.gitkeep
-report/generated/
+!results/runs/20261209T125850Z-786141b2
+!results/runs/20261209T125850Z-786141b2/**
+!results/runs/20261209T125923Z-2c9e36ac
+!results/runs/20261209T125923Z-2c9e36ac/**
+!results/runs/20261209T130338Z-279a6a83
+!results/runs/20261209T130338Z-279a6a83/**
+!results/runs/20261209T140743Z-d5130abe
+!results/runs/20261209T140743Z-d5130abe/**
+!results/runs/20261209T142233Z-667d14c6
+!results/runs/20261209T142233Z-667d14c6/**
+!results/runs/20261209T150614Z-8e70c860
+!results/runs/20261209T150614Z-8e70c860/**
+!results/runs/lab-a-4n-v2
+!results/runs/lab-a-4n-v2/**
+!results/runs/lab-b-4n-v2
+!results/runs/lab-b-4n-v2/**
+results/runs/lab-a-4n-v2/search-load.csv
 *.db
 *.db-journal
 *.db-wal

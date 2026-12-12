@@ -1,0 +1,811 @@
+{
+  "before": {
+    "captured_at": "2026-12-09T14:22:41.585574100Z",
+    "nodes": [
+      {
+        "url": "http://10.22.146.67:7080",
+        "http_status": 200,
+        "body": {
+          "indexBackend": "hazelcast",
+          "members": [
+            {
+              "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+              "address": "[10.22.146.67]:5701",
+              "local": true,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+              "address": "[10.22.146.73]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+              "address": "[10.22.146.71]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "5ee9ebf5-d510-4588-a872-b1d5611e58c5",
+              "address": "[10.22.146.72]:5701",
+              "local": false,
+              "partition_count": 67.0,
+              "backup_count": 67.0
+            }
+          ],
+          "partition_count": 271.0,
+          "backup_count": 271.0,
+          "configured_backup_count": 1.0,
+          "cp_member_count": 0.0,
+          "configured_cp_member_count": 0.0,
+          "clusterName": "stage3-design-b",
+          "worker_id": "worker-node1-b",
+          "node_host": "10.22.146.67",
+          "roles": [
+            "crawl",
+            "index"
+          ],
+          "role_status": {
+            "crawl": {
+              "running": true,
+              "backlog": 0.0,
+              "failed": 0.0,
+              "processed": 0.0,
+              "threads": 2.0
+            },
+            "index": {
+              "running": true,
+              "jmsConsumers": 2.0,
+              "brokerReachable": true
+            },
+            "search": {
+              "running": false,
+              "requestsServed": 0.0
+            }
+          },
+          "crawl_queue": {
+            "PENDING": 0.0,
+            "CLAIMED": 0.0,
+            "DONE": 0.0,
+            "FAILED": 0.0
+          }
+        },
+        "error": ""
+      },
+      {
+        "url": "http://10.22.146.71:7081",
+        "http_status": 200,
+        "body": {
+          "indexBackend": "hazelcast",
+          "members": [
+            {
+              "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+              "address": "[10.22.146.67]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+              "address": "[10.22.146.73]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+              "address": "[10.22.146.71]:5701",
+              "local": true,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "5ee9ebf5-d510-4588-a872-b1d5611e58c5",
+              "address": "[10.22.146.72]:5701",
+              "local": false,
+              "partition_count": 67.0,
+              "backup_count": 67.0
+            }
+          ],
+          "partition_count": 271.0,
+          "backup_count": 271.0,
+          "configured_backup_count": 1.0,
+          "cp_member_count": 0.0,
+          "configured_cp_member_count": 0.0,
+          "clusterName": "stage3-design-b",
+          "worker_id": "worker-node2-b",
+          "node_host": "10.22.146.71",
+          "roles": [
+            "crawl",
+            "index"
+          ],
+          "role_status": {
+            "crawl": {
+              "running": true,
+              "threads": 2.0,
+              "processed": 0.0,
+              "failed": 0.0,
+              "backlog": 0.0
+            },
+            "index": {
+              "brokerReachable": true,
+              "jmsConsumers": 2.0,
+              "running": true
+            },
+            "search": {
+              "running": false,
+              "requestsServed": 0.0
+            }
+          },
+          "crawl_queue": {
+            "PENDING": 0.0,
+            "CLAIMED": 0.0,
+            "DONE": 0.0,
+            "FAILED": 0.0
+          }
+        },
+        "error": ""
+      },
+      {
+        "url": "http://10.22.146.72:7082",
+        "http_status": 200,
+        "body": {
+          "indexBackend": "hazelcast",
+          "members": [
+            {
+              "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+              "address": "[10.22.146.67]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+              "address": "[10.22.146.73]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+              "address": "[10.22.146.71]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "5ee9ebf5-d510-4588-a872-b1d5611e58c5",
+              "address": "[10.22.146.72]:5701",
+              "local": true,
+              "partition_count": 67.0,
+              "backup_count": 67.0
+            }
+          ],
+          "partition_count": 271.0,
+          "backup_count": 271.0,
+          "configured_backup_count": 1.0,
+          "cp_member_count": 0.0,
+          "configured_cp_member_count": 0.0,
+          "clusterName": "stage3-design-b",
+          "worker_id": "worker-node3-b",
+          "node_host": "10.22.146.72",
+          "roles": [
+            "search"
+          ],
+          "role_status": {
+            "crawl": {
+              "processed": 0.0,
+              "threads": 2.0,
+              "running": false,
+              "backlog": 0.0,
+              "failed": 0.0
+            },
+            "index": {
+              "brokerReachable": true,
+              "running": false,
+              "jmsConsumers": 2.0
+            },
+            "search": {
+              "running": true,
+              "requestsServed": 2.0
+            }
+          },
+          "crawl_queue": {
+            "PENDING": 0.0,
+            "CLAIMED": 0.0,
+            "DONE": 0.0,
+            "FAILED": 0.0
+          }
+        },
+        "error": ""
+      },
+      {
+        "url": "http://10.22.146.73:7083",
+        "http_status": 200,
+        "body": {
+          "indexBackend": "hazelcast",
+          "members": [
+            {
+              "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+              "address": "[10.22.146.67]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+              "address": "[10.22.146.73]:5701",
+              "local": true,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+              "address": "[10.22.146.71]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "5ee9ebf5-d510-4588-a872-b1d5611e58c5",
+              "address": "[10.22.146.72]:5701",
+              "local": false,
+              "partition_count": 67.0,
+              "backup_count": 67.0
+            }
+          ],
+          "partition_count": 271.0,
+          "backup_count": 271.0,
+          "configured_backup_count": 1.0,
+          "cp_member_count": 0.0,
+          "configured_cp_member_count": 0.0,
+          "clusterName": "stage3-design-b",
+          "worker_id": "worker-node4-b",
+          "node_host": "10.22.146.73",
+          "roles": [
+            "search"
+          ],
+          "role_status": {
+            "crawl": {
+              "processed": 0.0,
+              "failed": 0.0,
+              "backlog": 0.0,
+              "running": false,
+              "threads": 2.0
+            },
+            "index": {
+              "jmsConsumers": 2.0,
+              "running": false,
+              "brokerReachable": true
+            },
+            "search": {
+              "running": true,
+              "requestsServed": 0.0
+            }
+          },
+          "crawl_queue": {
+            "PENDING": 0.0,
+            "CLAIMED": 0.0,
+            "DONE": 0.0,
+            "FAILED": 0.0
+          }
+        },
+        "error": ""
+      }
+    ]
+  },
+  "during": {
+    "captured_at": "2026-12-09T14:22:53.407417300Z",
+    "nodes": [
+      {
+        "url": "http://10.22.146.67:7080",
+        "http_status": 200,
+        "body": {
+          "indexBackend": "hazelcast",
+          "members": [
+            {
+              "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+              "address": "[10.22.146.67]:5701",
+              "local": true,
+              "partition_count": 90.0,
+              "backup_count": 91.0
+            },
+            {
+              "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+              "address": "[10.22.146.73]:5701",
+              "local": false,
+              "partition_count": 91.0,
+              "backup_count": 90.0
+            },
+            {
+              "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+              "address": "[10.22.146.71]:5701",
+              "local": false,
+              "partition_count": 90.0,
+              "backup_count": 90.0
+            }
+          ],
+          "partition_count": 271.0,
+          "backup_count": 271.0,
+          "configured_backup_count": 1.0,
+          "cp_member_count": 0.0,
+          "configured_cp_member_count": 0.0,
+          "clusterName": "stage3-design-b",
+          "worker_id": "worker-node1-b",
+          "node_host": "10.22.146.67",
+          "roles": [
+            "crawl",
+            "index"
+          ],
+          "role_status": {
+            "crawl": {
+              "running": true,
+              "backlog": 0.0,
+              "failed": 6.0,
+              "processed": 0.0,
+              "threads": 2.0
+            },
+            "index": {
+              "running": true,
+              "jmsConsumers": 2.0,
+              "brokerReachable": true
+            },
+            "search": {
+              "running": false,
+              "requestsServed": 0.0
+            }
+          },
+          "crawl_queue": {
+            "PENDING": 0.0,
+            "CLAIMED": 0.0,
+            "DONE": 0.0,
+            "FAILED": 15.0
+          }
+        },
+        "error": ""
+      },
+      {
+        "url": "http://10.22.146.71:7081",
+        "http_status": 200,
+        "body": {
+          "indexBackend": "hazelcast",
+          "members": [
+            {
+              "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+              "address": "[10.22.146.67]:5701",
+              "local": false,
+              "partition_count": 90.0,
+              "backup_count": 91.0
+            },
+            {
+              "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+              "address": "[10.22.146.73]:5701",
+              "local": false,
+              "partition_count": 91.0,
+              "backup_count": 90.0
+            },
+            {
+              "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+              "address": "[10.22.146.71]:5701",
+              "local": true,
+              "partition_count": 90.0,
+              "backup_count": 90.0
+            }
+          ],
+          "partition_count": 271.0,
+          "backup_count": 271.0,
+          "configured_backup_count": 1.0,
+          "cp_member_count": 0.0,
+          "configured_cp_member_count": 0.0,
+          "clusterName": "stage3-design-b",
+          "worker_id": "worker-node2-b",
+          "node_host": "10.22.146.71",
+          "roles": [
+            "crawl",
+            "index"
+          ],
+          "role_status": {
+            "crawl": {
+              "running": true,
+              "threads": 2.0,
+              "processed": 0.0,
+              "failed": 9.0,
+              "backlog": 0.0
+            },
+            "index": {
+              "brokerReachable": true,
+              "jmsConsumers": 2.0,
+              "running": true
+            },
+            "search": {
+              "running": false,
+              "requestsServed": 0.0
+            }
+          },
+          "crawl_queue": {
+            "PENDING": 0.0,
+            "CLAIMED": 0.0,
+            "DONE": 0.0,
+            "FAILED": 15.0
+          }
+        },
+        "error": ""
+      },
+      {
+        "url": "http://10.22.146.72:7082",
+        "http_status": null,
+        "body": null,
+        "error": "HttpTimeoutException: HTTP response body exceeded 4000 ms"
+      },
+      {
+        "url": "http://10.22.146.73:7083",
+        "http_status": 200,
+        "body": {
+          "indexBackend": "hazelcast",
+          "members": [
+            {
+              "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+              "address": "[10.22.146.67]:5701",
+              "local": false,
+              "partition_count": 90.0,
+              "backup_count": 91.0
+            },
+            {
+              "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+              "address": "[10.22.146.73]:5701",
+              "local": true,
+              "partition_count": 91.0,
+              "backup_count": 90.0
+            },
+            {
+              "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+              "address": "[10.22.146.71]:5701",
+              "local": false,
+              "partition_count": 90.0,
+              "backup_count": 90.0
+            }
+          ],
+          "partition_count": 271.0,
+          "backup_count": 271.0,
+          "configured_backup_count": 1.0,
+          "cp_member_count": 0.0,
+          "configured_cp_member_count": 0.0,
+          "clusterName": "stage3-design-b",
+          "worker_id": "worker-node4-b",
+          "node_host": "10.22.146.73",
+          "roles": [
+            "search"
+          ],
+          "role_status": {
+            "crawl": {
+              "processed": 0.0,
+              "failed": 0.0,
+              "backlog": 0.0,
+              "running": false,
+              "threads": 2.0
+            },
+            "index": {
+              "jmsConsumers": 2.0,
+              "running": false,
+              "brokerReachable": true
+            },
+            "search": {
+              "running": true,
+              "requestsServed": 19.0
+            }
+          },
+          "crawl_queue": {
+            "PENDING": 0.0,
+            "CLAIMED": 0.0,
+            "DONE": 0.0,
+            "FAILED": 15.0
+          }
+        },
+        "error": ""
+      }
+    ]
+  },
+  "after": {
+    "captured_at": "2026-12-09T14:23:42.988433600Z",
+    "nodes": [
+      {
+        "url": "http://10.22.146.67:7080",
+        "http_status": 200,
+        "body": {
+          "indexBackend": "hazelcast",
+          "members": [
+            {
+              "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+              "address": "[10.22.146.67]:5701",
+              "local": true,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+              "address": "[10.22.146.73]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+              "address": "[10.22.146.71]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "486cad0c-06fa-48f7-8cf6-19b092e95f59",
+              "address": "[10.22.146.72]:5701",
+              "local": false,
+              "partition_count": 67.0,
+              "backup_count": 67.0
+            }
+          ],
+          "partition_count": 271.0,
+          "backup_count": 271.0,
+          "configured_backup_count": 1.0,
+          "cp_member_count": 0.0,
+          "configured_cp_member_count": 0.0,
+          "clusterName": "stage3-design-b",
+          "worker_id": "worker-node1-b",
+          "node_host": "10.22.146.67",
+          "roles": [
+            "crawl",
+            "index"
+          ],
+          "role_status": {
+            "crawl": {
+              "running": true,
+              "backlog": 0.0,
+              "failed": 6.0,
+              "processed": 0.0,
+              "threads": 2.0
+            },
+            "index": {
+              "running": true,
+              "jmsConsumers": 2.0,
+              "brokerReachable": true
+            },
+            "search": {
+              "running": false,
+              "requestsServed": 0.0
+            }
+          },
+          "crawl_queue": {
+            "PENDING": 0.0,
+            "CLAIMED": 0.0,
+            "DONE": 0.0,
+            "FAILED": 15.0
+          }
+        },
+        "error": ""
+      },
+      {
+        "url": "http://10.22.146.71:7081",
+        "http_status": 200,
+        "body": {
+          "indexBackend": "hazelcast",
+          "members": [
+            {
+              "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+              "address": "[10.22.146.67]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+              "address": "[10.22.146.73]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+              "address": "[10.22.146.71]:5701",
+              "local": true,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "486cad0c-06fa-48f7-8cf6-19b092e95f59",
+              "address": "[10.22.146.72]:5701",
+              "local": false,
+              "partition_count": 67.0,
+              "backup_count": 67.0
+            }
+          ],
+          "partition_count": 271.0,
+          "backup_count": 271.0,
+          "configured_backup_count": 1.0,
+          "cp_member_count": 0.0,
+          "configured_cp_member_count": 0.0,
+          "clusterName": "stage3-design-b",
+          "worker_id": "worker-node2-b",
+          "node_host": "10.22.146.71",
+          "roles": [
+            "crawl",
+            "index"
+          ],
+          "role_status": {
+            "crawl": {
+              "running": true,
+              "threads": 2.0,
+              "processed": 0.0,
+              "failed": 9.0,
+              "backlog": 0.0
+            },
+            "index": {
+              "brokerReachable": true,
+              "jmsConsumers": 2.0,
+              "running": true
+            },
+            "search": {
+              "running": false,
+              "requestsServed": 0.0
+            }
+          },
+          "crawl_queue": {
+            "PENDING": 0.0,
+            "CLAIMED": 0.0,
+            "DONE": 0.0,
+            "FAILED": 15.0
+          }
+        },
+        "error": ""
+      },
+      {
+        "url": "http://10.22.146.72:7082",
+        "http_status": 200,
+        "body": {
+          "indexBackend": "hazelcast",
+          "members": [
+            {
+              "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+              "address": "[10.22.146.67]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+              "address": "[10.22.146.73]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+              "address": "[10.22.146.71]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "486cad0c-06fa-48f7-8cf6-19b092e95f59",
+              "address": "[10.22.146.72]:5701",
+              "local": true,
+              "partition_count": 67.0,
+              "backup_count": 67.0
+            }
+          ],
+          "partition_count": 271.0,
+          "backup_count": 271.0,
+          "configured_backup_count": 1.0,
+          "cp_member_count": 0.0,
+          "configured_cp_member_count": 0.0,
+          "clusterName": "stage3-design-b",
+          "worker_id": "worker-node3-b",
+          "node_host": "10.22.146.72",
+          "roles": [
+            "search"
+          ],
+          "role_status": {
+            "crawl": {
+              "threads": 2.0,
+              "running": false,
+              "backlog": 0.0,
+              "failed": 0.0,
+              "processed": 0.0
+            },
+            "index": {
+              "running": false,
+              "jmsConsumers": 2.0,
+              "brokerReachable": true
+            },
+            "search": {
+              "running": true,
+              "requestsServed": 24.0
+            }
+          },
+          "crawl_queue": {
+            "PENDING": 0.0,
+            "CLAIMED": 0.0,
+            "DONE": 0.0,
+            "FAILED": 15.0
+          }
+        },
+        "error": ""
+      },
+      {
+        "url": "http://10.22.146.73:7083",
+        "http_status": 200,
+        "body": {
+          "indexBackend": "hazelcast",
+          "members": [
+            {
+              "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+              "address": "[10.22.146.67]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+              "address": "[10.22.146.73]:5701",
+              "local": true,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+              "address": "[10.22.146.71]:5701",
+              "local": false,
+              "partition_count": 68.0,
+              "backup_count": 68.0
+            },
+            {
+              "uuid": "486cad0c-06fa-48f7-8cf6-19b092e95f59",
+              "address": "[10.22.146.72]:5701",
+              "local": false,
+              "partition_count": 67.0,
+              "backup_count": 67.0
+            }
+          ],
+          "partition_count": 271.0,
+          "backup_count": 271.0,
+          "configured_backup_count": 1.0,
+          "cp_member_count": 0.0,
+          "configured_cp_member_count": 0.0,
+          "clusterName": "stage3-design-b",
+          "worker_id": "worker-node4-b",
+          "node_host": "10.22.146.73",
+          "roles": [
+            "search"
+          ],
+          "role_status": {
+            "crawl": {
+              "processed": 0.0,
+              "failed": 0.0,
+              "backlog": 0.0,
+              "running": false,
+              "threads": 2.0
+            },
+            "index": {
+              "jmsConsumers": 2.0,
+              "running": false,
+              "brokerReachable": true
+            },
+            "search": {
+              "running": true,
+              "requestsServed": 71.0
+            }
+          },
+          "crawl_queue": {
+            "PENDING": 0.0,
+            "CLAIMED": 0.0,
+            "DONE": 0.0,
+            "FAILED": 15.0
+          }
+        },
+        "error": ""
+      }
+    ]
+  }
+}

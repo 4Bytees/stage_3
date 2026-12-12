@@ -1,0 +1,6 @@
+timestamp,run_id,design,scaling_configuration,book_id,update_duration_ms,freshness_ms,search_http_status,worker_id,served_version,found
+2026-12-09T13:57:09.546319100Z,lab-a-4n-v2,design-a,4n,150250,130.366,59985.152,200,worker-node3-a,1617,true
+2026-12-09T13:57:54.696941300Z,lab-a-4n-v2,design-a,4n,150251,124.024,44783.921,200,worker-node3-a,1620,true
+2026-12-09T13:59:39.225328700Z,lab-a-4n-v2,design-a,4n,150252,167.331,104034.667,200,worker-node3-a,1623,true
+2026-12-09T14:01:39.605774400Z,lab-a-4n-v2,design-a,4n,150253,161.538,,502,,,false
+2026-12-09T14:03:22.329825300Z,lab-a-4n-v2,design-a,4n,150254,155.062,102347.207,200,worker-node3-a,1629,true

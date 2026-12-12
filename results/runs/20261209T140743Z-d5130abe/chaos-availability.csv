@@ -1,0 +1,4 @@
+run_id,design,scaling_configuration,stopped_nodes,declared_tolerance_nodes,limit_test,phase,search_samples,http_200,http_5xx_or_timeout,other_status,ingest_errors,index_errors,mean_latency_ms,p95_latency_ms,max_latency_ms,unavailable_duration_seconds,recovery_duration_seconds
+20261209T140743Z-d5130abe,design-a,4n,1,1,false,warmup,38,38,0,0,0,0,6.872,8.484,9.061,25.316,25.334
+20261209T140743Z-d5130abe,design-a,4n,1,1,false,unavailable_window,10,10,0,0,0,0,6.907,8.676,8.676,25.316,25.334
+20261209T140743Z-d5130abe,design-a,4n,1,1,false,recovery,90,77,13,0,0,0,7.191,9.304,61.457,25.316,25.334

@@ -1,0 +1,16 @@
+book_id,ingested,published,indexed,found_after_recovery,in_flight_or_pending,confirmed_lost,duplicate_result_ids,http_status,ingest_status
+200000,false,false,false,false,false,false,false,200,failed
+200001,false,false,false,false,false,false,false,200,failed
+200002,false,false,false,false,false,false,false,200,failed
+200003,false,false,false,false,false,false,false,200,failed
+200004,false,false,false,false,false,false,false,200,failed
+200005,false,false,false,false,false,false,false,200,failed
+200006,false,false,false,false,false,false,false,200,failed
+200007,false,false,false,false,false,false,false,200,failed
+200008,false,false,false,false,false,false,false,200,failed
+200009,false,false,false,false,false,false,false,200,failed
+200010,false,false,false,false,false,false,false,200,failed
+200011,false,false,false,false,false,false,false,200,failed
+200012,false,false,false,false,false,false,false,200,failed
+200013,false,false,false,false,false,false,false,200,failed
+200014,false,false,false,false,false,false,false,200,failed

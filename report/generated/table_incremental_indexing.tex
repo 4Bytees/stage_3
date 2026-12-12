@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Fixed-batch incremental indexing cost across growing index sizes.}
+\label{tab:incremental-indexing}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllllll}
+\toprule
+run\_id & Design & Config & Index docs before & Batch docs & Index elapsed (s) & Index docs/s & Real postings/s \\
+\midrule
+lab-a-4n-v2 & Design A & 4n & 25 & 20 & 3.380 & 5.92 & 1983.0 \\
+lab-a-4n-v2 & Design A & 4n & 120 & 20 & 2.743 & 7.29 & 2449.8 \\
+lab-a-4n-v2 & Design A & 4n & 290 & 20 & 2.058 & 9.72 & 3242.8 \\
+lab-b-4n-v2 & Design B & 4n & 25 & 20 & 1.304 & 15.34 & 5139.3 \\
+lab-b-4n-v2 & Design B & 4n & 120 & 20 & 1.203 & 16.63 & 5586.5 \\
+lab-b-4n-v2 & Design B & 4n & 290 & 20 & 1.293 & 15.47 & 5161.6 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

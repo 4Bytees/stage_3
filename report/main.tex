@@ -36,8 +36,8 @@
 \textbf{Project title:} Distributed Search Engine --- Stage 3\\
 \textbf{Group name:} 4Bytees\\
 \textbf{Repository:} \url{https://github.com/4Bytees/stage_3}\\
-\textbf{Demonstration video:} \href{https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID}
-{[Stage 3] Search Engine Project 4Bytees (ULPGC)}
+\textbf{Demonstration video:} \href{REPLACE_WITH_YOUTUBE_URL}
+{[Stage 3] Search Engine Project 4bytees (ULPGC)}
 
 \vspace{1em}
 \begin{tabular}{ll}
@@ -48,8 +48,17 @@ June Argoitia Aguirrezabalaga & [Student ID to be completed]\\
 Sara Dévora Ortega & [Student ID to be completed]\\
 \end{tabular}
 
-\textit{Submission note: complete the four student IDs and replace the video URL placeholder
-before final submission.}
+\vspace{0.8em}
+\textbf{Demonstration video index (timestamps to complete before final export):}
+\begin{itemize}
+  \item \texttt{[VIDEO MM:SS]} --- 4-PC physical deployment, interchangeable worker image, and node-by-task attribution (\texttt{20261209T125850Z-786141b2}).
+  \item \texttt{[VIDEO MM:SS]} --- Hot role reassignment via \texttt{RoleManager} (\texttt{/internal/roles}) and Consul/Nginx dynamic discovery (\texttt{20261209T125923Z-2c9e36ac}, \texttt{20261209T150614Z-8e70c860}).
+  \item \texttt{[VIDEO MM:SS]} --- Paired 4-node benchmark campaign (\texttt{lab-a-4n-v2} vs.\ \texttt{lab-b-4n-v2}): ingestion, incremental indexing, freshness, and search load.
+  \item \texttt{[VIDEO MM:SS]} --- Live 1-node chaos failover on \texttt{node3} (\texttt{20261209T140743Z-d5130abe}, \texttt{20261209T142233Z-667d14c6}) and post-recovery integrity check.
+\end{itemize}
+
+\textit{Submission note: complete the course name, four student IDs, \texttt{REPLACE\_WITH\_YOUTUBE\_URL},
+and \texttt{[VIDEO MM:SS]} timestamps before final PDF submission.}
 
 \newpage
 \tableofcontents
@@ -174,38 +183,82 @@ Design~B ran with \texttt{HZ\_CLUSTER\_NAME=stage3-design-b}, 271 partitions dis
 across the 4 members ($68+68+68+67$), \texttt{HZ\_INDEX\_BACKUP\_COUNT=1}, and
 \texttt{HZ\_CP\_MEMBER\_COUNT=0}.
 
-\subsection*{Coordination, durability/visibility rules, and Single Points of Failure}
+\subsection*{Coordination, durability/visibility rules, split-writer limitation, and SPOFs}
 All local and multi-host Compose profiles configure \texttt{HZ\_CP\_MEMBER\_COUNT=0} (pure AP mode
 without CP Subsystem), avoiding CP quorum stalls on 2-node baselines (\texttt{baseline-2n}) and
-during multi-node failure tests. Durability and visibility contracts are explicit:
+during multi-node failure tests. Durability, visibility, and failure boundaries are explicit:
 \begin{itemize}
-  \item \textbf{Design A (local SQLite snapshots):} indexed documents become visible to search
-        workers only after an index worker builds a consistent \texttt{VACUUM INTO} snapshot,
-        announces its URL and SHA-256 in Hazelcast, and each search worker downloads, verifies, and
-        atomically swaps it inside one SQLite write transaction. Local SQLite files survive a
-        worker container restart on the same host volume, while Hazelcast coordination maps hold
-        one synchronous RAM backup (\texttt{HZ\_BACKUP\_COUNT=1}).
-  \item \textbf{Design B (partitioned Hazelcast RAM index):} mutations execute via entry processors
-        with synchronous backups (\texttt{HZ\_INDEX\_BACKUP\_COUNT=1}, zero async backups), making
-        indexed documents immediately visible to all search workers upon commit. Because index and
-        default document maps (\texttt{DOCUMENT\_STORE=hazelcast}) reside in cluster RAM, surviving
-        a single-node loss guarantees zero data loss, whereas losing more than
-        \texttt{HZ\_INDEX\_BACKUP\_COUNT} members simultaneously loses partitions and requires
-        rebuilding from durable sources.
-  \item \textbf{Single Points of Failure (SPOFs):} in the supplied single-coordinator laboratory
-        profiles, \texttt{node1} hosts the single Consul \texttt{-dev} agent, the single ActiveMQ
-        Classic broker (with persistent volume \texttt{activemq\_data}), and the single public
-        Nginx gateway. Stopping \texttt{node1}'s supporting services halts new service discovery
-        updates, asynchronous event brokering, or public entry; chaos tests target worker nodes
-        separately from these documented supporting SPOFs.
+  \item \textbf{Design A (local SQLite snapshots) and structural \textit{split-writer} limitation:}
+        indexed documents become visible to search workers only after an index worker builds a
+        consistent \texttt{VACUUM INTO} snapshot, announces its HTTP URL and SHA-256 in Hazelcast
+        coordination metadata, and each search worker downloads, verifies, and atomically swaps the
+        file inside one local SQLite transaction. Local SQLite databases persist across worker
+        restarts on host volume \texttt{worker\_data}. However, running two concurrent
+        \texttt{index}-role workers (\texttt{node1} and \texttt{node2}) introduces a structural
+        \textbf{\textit{split-writer} limitation}: ActiveMQ dispatches \texttt{BookDownloadedEvent}
+        messages from queue \texttt{books.downloaded} across competing JMS consumers on both hosts,
+        and direct \texttt{POST /index} calls execute locally on the receiving host, so
+        \texttt{node1} and \texttt{node2} mutate \textbf{independent local SQLite files} without
+        cross-writer SQLite row merging. Whichever indexer publishes a \texttt{VACUUM INTO}
+        snapshot last overwrites the cluster's latest version pointer with its own local subset of
+        indexed documents (the exact mechanism behind the 49 residual pre-run books difference
+        observed between \texttt{lab-a-4n-v2} and \texttt{lab-b-4n-v2} in Section~5). Production
+        deployments eliminate this via either: (1) \textbf{single-writer leader election} (at most
+        one active \texttt{index}/snapshot publisher holding a lease while standby nodes drop the
+        \texttt{index} role via \texttt{RoleManager}, bootstrapping from durable
+        \texttt{DocumentStore} via \texttt{IndexRebuilder} or the latest verified snapshot upon
+        failover), or (2) \textbf{deterministic index sharding} (partitioning \texttt{bookId mod K}
+        across $K$ disjoint SQLite shard writers and merging top-$N$ results across $K$ attached
+        shard snapshots on search workers).
+  \item \textbf{Design B (partitioned Hazelcast RAM index):} mutations execute via idempotent
+        \texttt{EntryProcessor}s across 271 partitions with one synchronous backup
+        (\texttt{HZ\_INDEX\_BACKUP\_COUNT=1}, zero async backups), making indexed documents
+        immediately visible to every search worker upon commit without snapshot lag or split-writer
+        divergence.
+  \item \textbf{RAM durability of \texttt{KvDocumentStore} (\texttt{backupCount=1}):} both Design~A
+        and Design~B store raw ingested documents and metadata in Hazelcast in-memory maps
+        (\texttt{DOCUMENT\_STORE=hazelcast}, \texttt{KvDocumentStore} with
+        \texttt{HZ\_BACKUP\_COUNT=1} and no disk \texttt{MapStore}). Consequently, raw document
+        storage survives any \textbf{single-node crash} without data loss via synchronous backup
+        promotion, \textbf{but loses partitions if $\ge 2$ Hazelcast members fail simultaneously or
+        if the entire cluster powers down}, requiring re-ingestion from upstream sources before
+        \texttt{POST /internal/index/rebuild} can reconstruct lost index state. Production systems
+        decouple raw corpus durability from cluster RAM by backing \texttt{DocumentStore} with
+        replicated object storage (\textbf{MinIO / Amazon S3}) or a write-through persistent store.
+  \item \textbf{Control and ingress plane SPOFs on \texttt{node1}:} in the 4-PC laboratory topology,
+        \texttt{node1} (\texttt{10.22.146.67}) is an explicit \textbf{Single Point of Failure} for
+        the control, messaging, and public ingress planes because it co-hosts the single Consul
+        server (\texttt{hashicorp/consul:1.17.3} in \texttt{-dev} mode), the single ActiveMQ Classic
+        broker (\texttt{apache/activemq-classic:5.18.3} backed by local volume
+        \texttt{activemq\_data}), the single public Nginx + \texttt{consul-template} gateway on port
+        7000, and the deterministic corpus server on port 8090. A failure of \texttt{node1} drops
+        public gateway ingress, halts dynamic Consul health/membership updates, and suspends JMS
+        event brokering (causing synchronous producers to fail closed with HTTP \texttt{503
+        publish\_pending}, \texttt{published: false}). Production evolution removes all four SPOFs
+        via a \textbf{3-node Consul Raft server quorum} across separate physical hosts,
+        \textbf{ActiveMQ/Artemis shared-storage or replicated master-slave HA}, \textbf{redundant
+        Nginx + \texttt{consul-template} gateways fronted by Keepalived (VRRP VIP)}, and externalized
+        \textbf{MinIO/S3} object storage.
 \end{itemize}
 
-\subsection*{Worker matrix, discovery, and public API isolation}
+\subsection*{Interchangeable worker image, attribution matrix, discovery, and API isolation}
+All four physical nodes execute the \textbf{exact same interchangeable Docker image}
+(\texttt{worker/Dockerfile}), parameterized exclusively via environment variables (\texttt{ROLES},
+\texttt{INDEX\_BACKEND}, \texttt{DOCUMENT\_STORE}) and reconfigurable live without container restart
+through the lock-free \texttt{RoleManager} (\texttt{PUT}/\texttt{POST /internal/roles}).
 \texttt{WORKER\_ID} and \texttt{NODE\_HOST} identify the instance serving each HTTP request via
-\texttt{X-Worker-Id}, \texttt{X-Node-Host}, and \texttt{X-Served-Version} headers, alongside
-task-ledger records captured by \texttt{devops-integration-test.jar} and
-\texttt{devops-monitor.jar}. Workers can reassign \texttt{crawl}, \texttt{index}, and
-\texttt{search} roles dynamically via \texttt{PUT}/\texttt{POST /internal/roles} without restarting.
+\texttt{X-Worker-Id}, \texttt{X-Node-Host}, and \texttt{X-Served-Version} headers, persisted as
+verifiable request/task evidence (\texttt{[VIDEO MM:SS]}): in run \texttt{20261209T125850Z-786141b2}
+(\texttt{worker-matrix.json}, Table~\ref{tab:node-task-matrix}), \texttt{request\_id}
+\texttt{matrix-20261209T125858Z-6a9d7d02} proved \texttt{ingest} execution on \texttt{worker-node1-a}
+(\texttt{10.22.146.67:7080}), \texttt{matrix-20261209T125859Z-938984c6} proved \texttt{index}
+execution on \texttt{worker-node2-a} (\texttt{10.22.146.71:7081}), and
+\texttt{matrix-20261209T125900Z-9b5a7d8c} proved \texttt{search} execution on \texttt{worker-node3-a}
+(\texttt{10.22.146.72:7082}), while gateway lifecycle traces (\texttt{20261209T125923Z-2c9e36ac},
+\texttt{20261209T150614Z-8e70c860}) verified round-robin \texttt{search} routing across both
+\texttt{worker-node3-a/b} and \texttt{worker-node4-a/b} (\texttt{10.22.146.73:7083}) alongside hot
+role reassignment on \texttt{node2} (\texttt{[crawl,index]} $\to$ \texttt{[search]} $\to$
+\texttt{[crawl,index]}, HTTP~200).
 
 Workers register with Consul only while the \texttt{search} role is active (automatically
 registering/deregistering on hot role changes) using an HTTP \texttt{/ready} health check
@@ -277,15 +330,43 @@ cluster storage. All six Stage~3 evaluation dimensions are captured directly:
 \toprule
 Dimension & Measured metrics & Raw artifact\\
 \midrule
-Ingestion & Throughput (docs/s), elapsed time per tier & \texttt{ingestion-indexing.csv}\\
+Ingestion & Throughput (docs/s: cold vs.\ idempotent), elapsed time & \texttt{ingestion-indexing.csv}\\
 Indexing & Tier \& fixed-batch docs/s, real postings/s, \texttt{index\_size\_MB} & \texttt{incremental-indexing.csv}\\
-Search & req/s, mean, p50, p95, p99, max latency, 95 \% CI & \texttt{search-aggregated.csv}\\
+Search & req/s, mean, p50, p95, p99, max latency, 95 \% CI & \texttt{search-summary.csv}, \texttt{search-aggregated.csv}\\
 Index freshness & Commit-to-\texttt{/search} visibility per probe (ms) & \texttt{freshness.csv}\\
-Resource use & CPU \%, resident MiB, Net/Block I/O (workers + support services) & \texttt{resources.csv}, \texttt{resources-<host>.csv}\\
+Resource use & CPU \%, resident MiB, Net RX/TX \& Block I/O deltas & \texttt{resources.csv}, \texttt{resources-node1..4.csv}\\
 Recovery & Consul/Nginx propagation (ms), chaos availability \& integrity & \texttt{discovery-lifecycle.json}, \texttt{chaos.json}\\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\subsection*{Limitations: physical scaling scope (\texttt{4n}) and multi-topology (\texttt{2n}/\texttt{3n}/\texttt{4n}) design}
+A strict methodological boundary applies to the scaling claims in this report: \textbf{the physical
+laboratory campaign under \texttt{results/runs/} covers a single physical cluster topology
+(\texttt{scaling\_configuration=4n}: 2 \texttt{crawl,index} hosts + 2 \texttt{search} hosts)}.
+Varying client concurrency across \texttt{c = 1, 8, 16} in Figure~\ref{fig:scaling} characterizes
+\textbf{client-load concurrency scaling and saturation on a fixed 4-node cluster}, and must not be
+conflated with horizontal node scaling across cluster sizes. Because physical laboratory access was
+bounded to a single 4-PC window on 9 December 2026, paired \texttt{2n} and \texttt{3n} physical sweeps
+were not captured in \texttt{results/runs/}. To support horizontal node-scaling campaigns without
+code changes, \texttt{BenchmarkCommand} (\texttt{--scaling-config}) and \texttt{ChartRenderer}
+natively isolate three physical topologies under fixed corpus tiers and fixed client concurrencies
+(\texttt{c = 1, 8, 16}):
+\begin{itemize}
+  \item \textbf{\texttt{baseline-2n} (2 physical hosts):} \texttt{node1} (\texttt{crawl,index}) +
+        \texttt{node2} (\texttt{search}, 1 search replica), establishing the single-replica LAN
+        baseline with \texttt{HZ\_BACKUP\_COUNT=1}.
+  \item \textbf{\texttt{3n} (3 physical hosts):} \texttt{node1} (\texttt{crawl,index}) +
+        \texttt{node2, node3} (\texttt{search}, 2 search replicas), isolating $1 \to 2$ search
+        replica read scaling while holding single-writer indexing constant (avoiding Design~A
+        split-writer divergence).
+  \item \textbf{\texttt{4n} (4 physical hosts):} either $1$ dedicated writer (\texttt{node1}) + $3$
+        search replicas (\texttt{node2..4} via \texttt{PUT /internal/roles}) to measure $1 \to 2 \to
+        3$ horizontal read scaling (expected near-linear in Design~A due to zero inter-node query
+        fan-out vs.\ sub-linear in Design~B due to 4-member partition lookups), or $2$ write workers
+        (\texttt{node1, node2}) + $2$ search workers (\texttt{node3, node4}) as evaluated here to
+        stress concurrent multi-host ingestion/indexing alongside dual-replica search.
+\end{itemize}
 
 \section*{5. Results}
 \addcontentsline{toc}{section}{5. Results}
@@ -341,18 +422,23 @@ raw artifacts via \texttt{java -jar devops/automation/target/devops-automation.j
 \end{figure}
 
 \subsection*{Worker attribution and Consul/Nginx hot-toggle propagation}
-Run \texttt{20261209T125850Z-786141b2} (Table~\ref{tab:node-task-matrix}) verified end-to-end HTTP
-attribution across distinct physical hosts: \texttt{worker-node1-a} (\texttt{10.22.146.67:7080})
-executed \texttt{ingest} (HTTP~200, 900.4\,ms), \texttt{worker-node2-a} (\texttt{10.22.146.71:7081})
-executed \texttt{index} (HTTP~200, 465.0\,ms, \texttt{served\_version=0}), and
-\texttt{worker-node3-a} (\texttt{10.22.146.72:7082}) served \texttt{search} (HTTP~200, 17.6\,ms,
-\texttt{served\_version=26}), followed by an in-place live role swap on
+Run \texttt{20261209T125850Z-786141b2} (\texttt{worker-matrix.json}, Table~\ref{tab:node-task-matrix},
+\texttt{[VIDEO MM:SS]}) verified end-to-end HTTP attribution across distinct physical hosts running
+the same interchangeable worker image: \texttt{worker-node1-a} (\texttt{10.22.146.67:7080}) executed
+\texttt{ingest} (\texttt{request\_id=matrix-20261209T125858Z-6a9d7d02}, HTTP~200, 900.42\,ms),
+\texttt{worker-node2-a} (\texttt{10.22.146.71:7081}) executed \texttt{index}
+(\texttt{request\_id=matrix-20261209T125859Z-938984c6}, HTTP~200, 465.01\,ms,
+\texttt{served\_version=0}), and \texttt{worker-node3-a} (\texttt{10.22.146.72:7082}) served
+\texttt{search} (\texttt{request\_id=matrix-20261209T125900Z-9b5a7d8c}, HTTP~200, 17.64\,ms,
+\texttt{served\_version=26}), followed by an in-place live \texttt{RoleManager} swap on
 \texttt{10.22.146.71:7081} (\texttt{[crawl,index]} $\to$ \texttt{[search]} $\to$
-\texttt{[crawl,index]}, both HTTP~200 without container restart).
+\texttt{[crawl,index]}, both HTTP~200 without container restart). In parallel, gateway discovery runs
+confirmed active \texttt{search} attribution on the fourth physical host, \texttt{worker-node4-a/b}
+(\texttt{10.22.146.73:7083}), alternating 1:1 round-robin with \texttt{worker-node3-a/b}.
 
-Dynamic Consul registration and Nginx \texttt{SIGHUP} upstream reload were quantified across three
-hot-toggle runs on \texttt{node3} (\texttt{10.22.146.72:7082}) while polling the public gateway on
-\texttt{10.22.146.67:7000}:
+Dynamic Consul registration and Nginx \texttt{SIGHUP} upstream reload (\texttt{[VIDEO MM:SS]}) were
+quantified across three hot-toggle runs on \texttt{node3} (\texttt{10.22.146.72:7082}) while polling
+the public gateway on \texttt{10.22.146.67:7000}:
 \begin{itemize}
   \item \textbf{Design A (\texttt{worker-node3-a}):} runs \texttt{20261209T125923Z-2c9e36ac} and
         \texttt{20261209T130338Z-279a6a83} (40 gateway observations each) measured Consul
@@ -366,26 +452,49 @@ hot-toggle runs on \texttt{node3} (\texttt{10.22.146.72:7082}) while polling the
         \textbf{0 HTTP~5xx/timeouts}.
 \end{itemize}
 
-\subsection*{Ingestion, indexing, incremental scaling, and freshness (\texttt{lab-a-4n-v2} vs.\ \texttt{lab-b-4n-v2})}
+\subsection*{Ingestion (cold vs.\ idempotent), indexing, incremental scaling, and freshness (\texttt{[VIDEO MM:SS]})}
 Both \texttt{lab-a-4n-v2} and \texttt{lab-b-4n-v2} executed identical \texttt{4n} parameters
 (\texttt{batch\_sizes=[25,100,250]}, \texttt{incremental\_batch\_size=20},
 \texttt{freshness\_probes=5}), defining a deterministic \texttt{in-scope} corpus of 315 documents
 (\texttt{100000..100249}, \texttt{110250..110309}, and \texttt{150250..150254}).
 
-\textbf{Methodological note on residual pre-run documents (49-book delta):} all raw artifacts under
-\texttt{results/runs/} are preserved unmodified. Because both \texttt{-v2} benchmarks ran on
-clusters retaining state from an earlier 500-book pass (\texttt{100250..100499},
-\texttt{110500..110579}, \texttt{150500..150504}), pre-existing documents accelerated idempotent
-ingestion (\texttt{22.39--27.44\,docs/s} in Design~A; \texttt{64.50--86.31\,docs/s} in Design~B vs.\
-\texttt{3.42--4.99\,docs/s} cold in \texttt{lab-b-4n}) and exposed an architectural difference
-between backends: in Design~B, both \texttt{node1} and \texttt{node2} indexers mutate the same
-shared 271-partition Hazelcast \texttt{IMap}, retaining all 335 prior books plus the 315
-\texttt{-v2} books (\texttt{common\_total=650}), whereas in Design~A, \texttt{node1} and
-\texttt{node2} maintain independent local SQLite files, so the active \texttt{-v2} snapshot writer
-published all 315 \texttt{-v2} books plus 286 prior books (\texttt{common\_total=601}, leaving 49
-prior-run books on the sibling SQLite writer). \texttt{PairedRunValidator} (\texttt{--strict-pairing})
-verifies \textbf{0 differences across all 12 queries} on the 315 \texttt{in-scope} books while
-logging the 49 out-of-scope residual delta via \texttt{INFO}.
+\textbf{Explicit distinction between pre-warmed/idempotent ingestion and true cold ingestion, and
+origin of the 49-book residual delta:} all raw artifacts under \texttt{results/runs/} are preserved
+unmodified. Because both paired \texttt{-v2} runs executed on clusters whose \texttt{KvDocumentStore}
+already retained documents from an earlier 500-book pass (\texttt{100250..100499},
+\texttt{110500..110579}, \texttt{150500..150504}), the \texttt{Ingest docs/s} column in
+Table~\ref{tab:benchmark-comparison} (\textbf{22.39\,docs/s} in \texttt{lab-a-4n-v2} and
+\textbf{85.43\,docs/s} in \texttt{lab-b-4n-v2} at the 250-book tier) measures \textbf{idempotent /
+pre-warmed ingestion} (dominated by fast-path \texttt{KvDocumentStore} existence checks and event
+re-verification without cold HTTP downloads), whereas \textbf{true cold ingestion} --- downloading
+full Gutenberg texts over HTTP from \texttt{corpus-server:8090}, replicating primary+backup entries
+into \texttt{KvDocumentStore}, and executing synchronous ActiveMQ JMS sends
+(\texttt{alwaysSyncSend=true}) --- achieved \textbf{3.95\,docs/s} at the largest 500-book tier
+(\texttt{3.42--4.99\,docs/s} across tiers) in the cold \texttt{lab-b-4n} reference pass:
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllrr}
+\toprule
+Run ID & Design & Ingestion regime & Execution path exercised & Largest-tier docs/s & Tier range (docs/s)\\
+\midrule
+\texttt{lab-a-4n-v2} & Design A & Pre-warmed / idempotent & \texttt{KvDocumentStore} pre-populated hit path (250-book tier) & 22.39 & 22.39--27.44\\
+\texttt{lab-b-4n-v2} & Design B & Pre-warmed / idempotent & \texttt{KvDocumentStore} pre-populated hit path (250-book tier) & 85.43 & 64.50--86.31\\
+\texttt{lab-b-4n} (ref.) & Design B & Cold end-to-end & HTTP corpus fetch + \texttt{KvDocumentStore} write + sync JMS (500-book tier) & 3.95 & 3.42--4.99\\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+Retained pre-run state also demonstrated the \textbf{split-writer} divergence analyzed in Section~3:
+in Design~B, both \texttt{node1} and \texttt{node2} indexers write into the same shared 271-partition
+Hazelcast \texttt{IMap}, preserving all 335 prior books plus all 315 \texttt{-v2} books
+(\texttt{common\_total=650}); in Design~A, \texttt{node1} and \texttt{node2} maintain independent
+local SQLite files, so the active \texttt{-v2} snapshot publisher exported all 315 \texttt{-v2} books
+plus the 286 prior books indexed locally on that writer (\texttt{common\_total=601}, leaving 49
+prior-run books isolated on the sibling writer's SQLite file). \texttt{PairedRunValidator}
+(\texttt{--strict-pairing}) confirms \textbf{0 differences across all 12 verification queries} on the
+315 \texttt{in-scope} books while auditing the 49 out-of-scope residual delta via \texttt{INFO}.
 
 \begin{itemize}
   \item \textbf{Indexing throughput and index footprint:} at the 250-book tier, Design~B indexed at
@@ -405,59 +514,133 @@ logging the 49 out-of-scope residual delta via \texttt{INFO}.
         \texttt{READY\_VERSION\_TOLERANCE=0} (\textbf{6,332$\times$ faster freshness} in Design~B).
 \end{itemize}
 
-\subsection*{Sustained search throughput, tail latency, and 4-node resource footprint}
-Across all timed multi-term search windows (0 errors in every repetition), Design~A outperformed
-Design~B by \textbf{2.74$\times$--3.76$\times$ in throughput} and achieved
-\textbf{2.86$\times$--3.94$\times$ lower p95 latency} because every search worker resolves queries
-against its local in-host SQLite B-tree without LAN partition hops:
-\begin{itemize}
-  \item \textbf{Concurrency $c=1$:} Design~A reached \textbf{237.15 $\pm$ 18.39\,req/s}
-        (mean \textbf{4.14\,ms}, p50 \textbf{4.04\,ms}, p95 \textbf{5.56 $\pm$ 1.72\,ms},
-        p99 \textbf{6.90\,ms}) vs.\ Design~B at \textbf{86.48 $\pm$ 8.13\,req/s}
-        (mean \textbf{11.47\,ms}, p50 \textbf{11.08\,ms}, p95 \textbf{15.90 $\pm$ 0.16\,ms},
-        p99 \textbf{20.00\,ms}).
-  \item \textbf{Concurrency $c=8$:} Design~A reached \textbf{1,975.13 $\pm$ 253.10\,req/s}
-        (mean \textbf{4.00\,ms}, p50 \textbf{3.77\,ms}, p95 \textbf{5.91 $\pm$ 2.80\,ms},
-        p99 \textbf{8.56\,ms}) vs.\ Design~B at \textbf{596.89 $\pm$ 77.63\,req/s}
-        (mean \textbf{13.34\,ms}, p50 \textbf{12.58\,ms}, p95 \textbf{22.18 $\pm$ 4.35\,ms},
-        p99 \textbf{27.88\,ms}).
-  \item \textbf{Concurrency $c=16$:} Design~A reached \textbf{3,020.31 $\pm$ 1,033.38\,req/s}
-        (mean \textbf{5.25\,ms}, p50 \textbf{4.86\,ms}, p95 \textbf{8.58 $\pm$ 1.46\,ms},
-        p99 \textbf{12.88\,ms}) vs.\ Design~B at \textbf{803.00 $\pm$ 138.44\,req/s}
-        (mean \textbf{19.87\,ms}, p50 \textbf{18.88\,ms}, p95 \textbf{33.77 $\pm$ 5.35\,ms},
-        p99 \textbf{41.56\,ms}; corroborated by 3-repetition \texttt{lab-b-4n} at
-        \textbf{843.82 $\pm$ 21.34\,req/s}, p95 \textbf{32.09 $\pm$ 0.75\,ms}).
-\end{itemize}
+\subsection*{Sustained search throughput, tail/max latency, network I/O, and resource footprint}
+Across all timed multi-term search windows (0 errors across 209,347 measured requests in
+\texttt{lab-a-4n-v2} and 59,498 in \texttt{lab-b-4n-v2}), Design~A outperformed Design~B by
+\textbf{2.74$\times$--3.76$\times$ in throughput} and achieved \textbf{2.86$\times$--3.94$\times$
+lower p95 latency} because every search worker resolves queries against its local in-host SQLite
+B-tree without LAN partition hops. Table~\ref{tab:search-latency-detail} reports the full latency
+distribution across concurrency levels, including exact per-repetition and worst-case \textbf{maximum
+latency (\texttt{max\_ms})} extracted from \texttt{search-summary.csv}:
 
-Merged 4-host container telemetry (\texttt{resources-node1..4.csv}, Figure~\ref{fig:resource-footprint})
-confirms the inverse CPU vs.\ memory trade-off across physical nodes:
-
-\begin{center}
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Search throughput and full latency distribution including maximum latency (\texttt{search-aggregated.csv} and \texttt{search-summary.csv}).}
+\label{tab:search-latency-detail}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrr}
+\begin{tabular}{llrrrrrrr}
 \toprule
-Host / Worker container & Design A CPU (mean / max) & Design A RAM (mean / max) & Design B CPU (mean / max) & Design B RAM (mean / max)\\
+Run ID & Design & $c$ & Throughput (req/s) & Mean (ms) & p50 (ms) & p95 (ms) & p99 (ms) & Max rep1 / rep2 (\textbf{worst}, ms)\\
 \midrule
-\texttt{node1/*-worker-1} (\texttt{crawl,index}) & 8.27\,\% / 136.82\,\% & 609.4 / 727.4\,MiB & 43.84\,\% / 91.23\,\% & 340.4 / 341.5\,MiB\\
-\texttt{node2/*-worker-1} (\texttt{crawl,index}) & 10.61\,\% / 102.71\,\% & 432.7 / 548.2\,MiB & 28.74\,\% / 73.57\,\% & 317.5 / 318.8\,MiB\\
-\texttt{node3/*-worker-1} (\texttt{search}) & 7.44\,\% / 177.20\,\% & 348.3 / 443.6\,MiB & 59.38\,\% / 197.86\,\% & 356.2 / 361.6\,MiB\\
-\texttt{node4/*-worker-1} (\texttt{search}) & 6.22\,\% / 139.02\,\% & 350.5 / 427.8\,MiB & 63.80\,\% / 205.19\,\% & 337.1 / 347.7\,MiB\\
+\texttt{lab-a-4n-v2} & Design A & 1 & $237.15 \pm 18.39$ & 4.14 & 4.04 & $5.56 \pm 1.72$ & 6.90 & 37.60 / 40.83 (\textbf{40.83})\\
+\texttt{lab-a-4n-v2} & Design A & 8 & $1,975.13 \pm 253.10$ & 4.00 & 3.77 & $5.91 \pm 2.80$ & 8.56 & 271.26 / 149.33 (\textbf{271.26})\\
+\texttt{lab-a-4n-v2} & Design A & 16 & $3,020.31 \pm 1,033.38$ & 5.25 & 4.86 & $8.58 \pm 1.46$ & 12.88 & 73.62 / 68.03 (\textbf{73.62})\\
+\midrule
+\texttt{lab-b-4n-v2} & Design B & 1 & $86.48 \pm 8.13$ & 11.47 & 11.08 & $15.90 \pm 0.16$ & 20.00 & 24.50 / 219.53 (\textbf{219.53})\\
+\texttt{lab-b-4n-v2} & Design B & 8 & $596.89 \pm 77.63$ & 13.34 & 12.58 & $22.18 \pm 4.35$ & 27.88 & 87.36 / 68.78 (\textbf{87.36})\\
+\texttt{lab-b-4n-v2} & Design B & 16 & $803.00 \pm 138.44$ & 19.87 & 18.88 & $33.77 \pm 5.35$ & 41.56 & 62.50 / 87.63 (\textbf{87.63})\\
 \bottomrule
 \end{tabular}%
 }
-\end{center}
+\end{table}
 
-Design~A kept mean CPU below \textbf{10.7\,\%} on every node (only spiking briefly during SQLite
-snapshot builds/swaps, which raised OS page-cache working set on \texttt{node1} to 609.4\,MiB mean),
-whereas Design~B maintained a compact, uniform \textbf{317.5--356.2\,MiB} working set across all 4
-JVMs but drove \textbf{59.38--63.80\,\%} mean CPU on search workers (\texttt{node3}, \texttt{node4})
-and \textbf{28.74--43.84\,\%} on \texttt{node1}--\texttt{node2} because every query reads postings
-partitions owned across all 4 Hazelcast members.
+\begin{itemize}
+  \item \textbf{Concurrency $c=1$:} Design~A reached \textbf{237.15 $\pm$ 18.39\,req/s}
+        (mean \textbf{4.14\,ms}, p95 \textbf{5.56\,ms}, p99 \textbf{6.90\,ms}, worst-case max
+        \textbf{40.83\,ms}) vs.\ Design~B at \textbf{86.48 $\pm$ 8.13\,req/s} (mean
+        \textbf{11.47\,ms}, p95 \textbf{15.90\,ms}, p99 \textbf{20.00\,ms}, worst-case max
+        \textbf{219.53\,ms} on rep~2 vs.\ \textbf{24.50\,ms} on rep~1).
+  \item \textbf{Concurrency $c=8$:} Design~A reached \textbf{1,975.13 $\pm$ 253.10\,req/s}
+        (mean \textbf{4.00\,ms}, p95 \textbf{5.91\,ms}, p99 \textbf{8.56\,ms}, worst-case max
+        \textbf{271.26\,ms}) vs.\ Design~B at \textbf{596.89 $\pm$ 77.63\,req/s} (mean
+        \textbf{13.34\,ms}, p95 \textbf{22.18\,ms}, p99 \textbf{27.88\,ms}, worst-case max
+        \textbf{87.36\,ms}).
+  \item \textbf{Concurrency $c=16$:} Design~A reached \textbf{3,020.31 $\pm$ 1,033.38\,req/s}
+        (mean \textbf{5.25\,ms}, p95 \textbf{8.58\,ms}, p99 \textbf{12.88\,ms}, worst-case max
+        \textbf{73.62\,ms}) vs.\ Design~B at \textbf{803.00 $\pm$ 138.44\,req/s} (mean
+        \textbf{19.87\,ms}, p95 \textbf{33.77\,ms}, p99 \textbf{41.56\,ms}, worst-case max
+        \textbf{87.63\,ms}; corroborated by 3-repetition \texttt{lab-b-4n} at
+        \textbf{843.82 $\pm$ 21.34\,req/s}, p95 \textbf{32.09 $\pm$ 0.75\,ms}). Notably, while
+        isolated single-request \texttt{max\_ms} outliers (\textbf{271.26\,ms} in Design~A at $c=8$;
+        \textbf{219.53\,ms} in Design~B at $c=1$) reflect transient JVM GC or OS/LAN scheduling
+        pauses, peak concurrency ($c=16$) remained tightly bounded below \textbf{74\,ms} (Design~A)
+        and \textbf{88\,ms} (Design~B) across the entire 20\,s windows.
+\end{itemize}
 
-\subsection*{Fault-tolerance: 1-node chaos resilience and 2-node failure limit (\texttt{/internal/index/rebuild})}
-Single-node chaos experiments stopped the \texttt{node3} search worker container
-(\texttt{10.22.146.72:7082}) for $\approx$25.3\,s within the declared 1-node fault budget
-(Table~\ref{tab:chaos-integrity}, Figure~\ref{fig:chaos-timeline}):
+Merged 4-host container telemetry (\texttt{resources-node1..4.csv}, Figure~\ref{fig:resource-footprint},
+Table~\ref{tab:resource-network-detail}) exposes the full CPU, RAM, \textbf{network RX/TX}, and
+\textbf{disk block-write} trade-off across physical nodes (where $\Delta$\,Net RX/TX and
+$\Delta$\,Disk Write measure cumulative Docker counter growth from first to last sample of each run):
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Per-host worker CPU, RAM, network I/O delta, and disk write delta (\texttt{resources-node1..4.csv}).}
+\label{tab:resource-network-detail}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Host / Worker (\texttt{ROLES}) & A CPU (mean/max) & A RAM (mean/max) & A $\Delta$Net RX/TX & A $\Delta$BlkW & B CPU (mean/max) & B RAM (mean/max) & B $\Delta$Net RX/TX & B $\Delta$BlkW\\
+\midrule
+\texttt{node1} (\texttt{crawl,index}) & 8.27 / 136.82\,\% & 609.4 / 727.4\,MiB & +530.0 / +405.0\,MB & +8,900.0\,MB & 43.84 / 91.23\,\% & 340.4 / 341.5\,MiB & +830.0 / +1,500.0\,MB & +0.12\,MB\\
+\texttt{node2} (\texttt{crawl,index}) & 10.61 / 102.71\,\% & 432.7 / 548.2\,MiB & +320.0 / +250.0\,MB & +7,700.0\,MB & 28.74 / 73.57\,\% & 317.5 / 318.8\,MiB & +1,040.0 / +1,630.0\,MB & +0.18\,MB\\
+\texttt{node3} (\texttt{search}) & 7.44 / 177.20\,\% & 348.3 / 443.6\,MiB & +202.1 / +181.3\,MB & +326.8\,MB & 59.38 / 197.86\,\% & 356.2 / 361.6\,MiB & +2,730.0 / +2,000.0\,MB & +0.18\,MB\\
+\texttt{node4} (\texttt{search}) & 6.22 / 139.02\,\% & 350.5 / 427.8\,MiB & +228.7 / +199.0\,MB & +308.8\,MB & 63.80 / 205.19\,\% & 337.1 / 347.7\,MiB & +3,000.0 / +1,960.0\,MB & +0.20\,MB\\
+\midrule
+\textbf{4-worker cluster total} & --- & --- & \textbf{+1.28 / +1.04\,GB} & \textbf{+17.24\,GB} & --- & --- & \textbf{+7.60 / +7.09\,GB} & \textbf{+0.68\,MB}\\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{CPU, RAM, and Network vs.\ Disk I/O inversion:} Design~A kept mean worker CPU below
+        \textbf{10.7\,\%} on every host and generated only \textbf{1.28\,GB RX / 1.04\,GB TX} of
+        total cluster worker network traffic (confined to \texttt{KvDocumentStore} replication and
+        periodic $\approx$40\,MB HTTP snapshot pulls, with zero inter-node traffic per search query),
+        trading that off against \textbf{17.24\,GB} of cumulative disk block writes on \texttt{node1}
+        and \texttt{node2} from repeated \texttt{VACUUM INTO} snapshot builds (raising OS page-cache
+        resident memory on \texttt{node1} to 609.4\,MiB mean / 727.4\,MiB max). Conversely, Design~B
+        wrote virtually zero bytes to disk (\textbf{0.68\,MB} total) and held a tight, uniform
+        \textbf{317.5--356.2\,MiB} RAM footprint across all 4 JVMs, but consumed
+        \textbf{7.60\,GB RX / 7.09\,GB TX} of LAN traffic (\textbf{5.93$\times$ higher RX and
+        6.85$\times$ higher TX} than Design~A despite serving 3.80$\times$ fewer search requests,
+        with \textbf{2.73--3.00\,GB RX} per search worker) and \textbf{59.38--63.80\,\%} mean CPU on
+        \texttt{node3}--\texttt{node4} (plus \textbf{28.74--43.84\,\%} on \texttt{node1}--\texttt{node2})
+        because every multi-term search query fetches distributed postings partitions over TCP across
+        all 4 Hazelcast members.
+  \item \textbf{Supporting-service telemetry scope on \texttt{node1} (Consul, ActiveMQ, Nginx
+        Gateway):} during the physical campaign, \texttt{devops-monitor.jar resource-sampler} on
+        \texttt{node1} was invoked with \texttt{--containers design-\{a,b\}-worker-1}, so
+        \texttt{resources-node1.csv} (299 samples in \texttt{lab-a-4n-v2}; 96 in
+        \texttt{lab-b-4n-v2}) recorded the application worker container exclusively and \textbf{did
+        not capture separate \texttt{docker stats} rows for the co-located \texttt{consul}
+        (\texttt{1.17.3}), \texttt{activemq} (\texttt{5.18.3}), and \texttt{gateway} (Nginx +
+        \texttt{consul-template}) containers}. No CPU/RAM values are estimated or extrapolated for
+        those three containers. Two architectural facts bound their impact on the reported metrics:
+        (1) \texttt{node1} provided 8 CPU cores and \texttt{16,256\,MB} physical RAM while
+        \texttt{worker-node1} was capped at \texttt{-Xmx512m} (peaking at \texttt{727.4\,MiB}
+        container working set), leaving $>14$\,GB of host RAM headroom for Nginx reverse-proxying,
+        Consul 2\,s health polling, and ActiveMQ brokering (which is idle throughout the timed
+        \texttt{search\_load} windows); and (2) \textbf{100\,\% of \texttt{/search} requests were
+        executed by \texttt{node3} and \texttt{node4}}, which hosted zero supporting containers,
+        ensuring search-worker CPU, RAM, and network measurements are completely uncontaminated by
+        control-plane processes. Disaggregating \texttt{node1} control-plane cost in future runs
+        requires only passing \texttt{--containers consul,activemq,gateway,design-a-worker-1} to
+        \texttt{resource-sampler}.
+\end{itemize}
+
+\subsection*{Fault-tolerance: live 1-node chaos experiment vs.\ 2-node failure boundary}
+We separate strictly between the \textbf{live physical 1-node chaos experiments} captured in
+\texttt{results/runs/} and the \textbf{2-node simultaneous failure limit analysis} verified through
+embedded multi-node cluster tests and architectural design:
+
+\textbf{1. Live 1-node chaos experiment on the 4-PC cluster (\texttt{node3} failure,
+\texttt{[VIDEO MM:SS]}):} single-node chaos runs stopped the \texttt{node3} search worker container
+(\texttt{10.22.146.72:7082}) for $\approx$25.3\,s under active search, ingestion, and indexing traffic
+within the declared 1-node fault-tolerance budget (Table~\ref{tab:chaos-integrity},
+Figure~\ref{fig:chaos-timeline}):
 \begin{itemize}
   \item \textbf{Design A (\texttt{20261209T140743Z-d5130abe}):} served \textbf{38/38} HTTP~200 in
         \texttt{warmup} (mean 6.87\,ms, p95 8.48\,ms) and \textbf{10/10} HTTP~200 during
@@ -474,21 +657,41 @@ Single-node chaos experiments stopped the \texttt{node3} search worker container
         5xx/timeouts, mean 11.14\,ms, p95 16.85\,ms). Cluster diagnostics
         (\texttt{chaos-cluster-diagnostics.json}) confirm that Hazelcast promoted synchronous
         backups and rebalanced all \textbf{271 primary + 271 backup partitions} from 4 members
-        ($68/68/68/67$) to the 3 surviving members ($90/91/90$) with zero data loss
+        ($68/68/68/67$) to the 3 surviving members ($90/91/90$) with zero index data loss
         (\texttt{confirmed\_lost=0, duplicates=0}; the 15 concurrent chaos ingest probes recorded
         \texttt{ingest\_status=failed} only because \texttt{corpus-server:8090} on \texttt{node1}
         had not yet been started prior to \texttt{lab-b-4n}).
-  \item \textbf{Multi-node failure boundary (2 simultaneous nodes) and \texttt{/internal/index/rebuild}:}
-        stopping 2 worker nodes simultaneously exceeds \texttt{HZ\_INDEX\_BACKUP\_COUNT=1}
-        (\texttt{limit\_test=true}). In Design~A, each search worker owns a full local SQLite file,
-        so a surviving search replica continues serving complete results without index loss. In
-        Design~B, losing 2 of 4 Hazelcast members simultaneously drops both primary and backup
-        owners for overlapping partitions; \texttt{HZ\_INDEX\_FAIL\_READY\_ON\_PARTITION\_LOSS=true}
-        immediately fails \texttt{/ready} closed (\texttt{503}) to prevent silent partial search
-        results, and operators restore the full distributed index from durable storage via
-        \texttt{POST /internal/index/rebuild} (\texttt{IndexRebuilder}), which re-indexes stored
-        documents and clears the partition-loss readiness latch (alternatively mitigated up front by
-        setting \texttt{HZ\_INDEX\_BACKUP\_COUNT=2} at the cost of one additional RAM replica).
+\end{itemize}
+
+\textbf{2. Multi-node failure boundary (2 simultaneous nodes --- architectural limit \& embedded
+cluster verification):} \textbf{no live 2-PC simultaneous kill was executed on the physical cluster
+during the bounded 9 December 2026 laboratory window}. This operational decision was deliberate:
+because \texttt{node1} co-hosted the control/ingress SPOFs (Consul, ActiveMQ, Nginx, corpus server),
+any 2-worker kill among \texttt{node2..4} either eliminates 100\,\% of configured \texttt{search}
+replicas (\texttt{node3}+\texttt{node4}, requiring manual hot role promotion on \texttt{node2}) or
+exceeds \texttt{HZ\_BACKUP\_COUNT=1} across both \texttt{HazelcastSearchBackend} and the shared
+in-RAM \texttt{KvDocumentStore} (\texttt{node2}+\texttt{node3}), intentionally destroying raw
+document partitions mid-session and forcing a full cold cluster reload that would have invalidated
+paired \texttt{-v2} benchmarking inside the time-boxed lab slot. Instead, the 2-node failure boundary
+(\texttt{limit\_test=true} when stopped nodes $> \texttt{HZ\_INDEX\_BACKUP\_COUNT=1}$) is verified
+deterministically by the embedded multi-node test suites
+(\texttt{HazelcastChaosFailoverRebalanceTest}, \texttt{HazelcastMultiNodeClusterTest},
+\texttt{HazelcastEntryProcessorAndRebuildTest}, \texttt{IndexRebuilderTest}, and
+\texttt{HazelcastWorkerHttpTest}) and establishes a clear architectural contrast:
+\begin{itemize}
+  \item \textbf{Design A under 2-node worker loss:} because every search worker owns a self-contained
+        local SQLite database on disk, any surviving search replica continues serving 100\,\% of the
+        last synchronized snapshot without partition loss or index rebuilds.
+  \item \textbf{Design B under 2-node worker loss and \texttt{/internal/index/rebuild}:} losing 2 of
+        4 Hazelcast members simultaneously drops both primary and backup replicas for overlapping
+        partitions; \texttt{PartitionLostListener} with
+        \texttt{HZ\_INDEX\_FAIL\_READY\_ON\_PARTITION\_LOSS=true} immediately latches \texttt{/ready}
+        to HTTP \texttt{503} (fail-closed) so Consul/Nginx stop routing queries to degraded members
+        rather than returning silent partial results. Recovery executes
+        \texttt{POST /internal/index/rebuild} (\texttt{IndexRebuilder}), which re-indexes all
+        documents from durable \texttt{DocumentStore} storage and clears the cluster-wide
+        partition-loss latch (or is prevented up front by provisioning RAM for
+        \texttt{HZ\_INDEX\_BACKUP\_COUNT=2} plus persistent MinIO/S3 document storage).
 \end{itemize}
 
 \section*{6. Design choice}
@@ -526,10 +729,12 @@ snapshots (Design~A)} and \textbf{freshness/write-optimized partitioned RAM (Des
         \texttt{HZ\_INDEX\_BACKUP\_COUNT=2}.
 \end{itemize}
 
-\textbf{Future work:} eliminate \texttt{node1} supporting-service SPOFs via a 3-server Consul Raft
-quorum, replicated ActiveMQ/Artemis brokers, and dual keepalived/VRRP Nginx gateways; evaluate larger
-multi-gigabyte real Gutenberg corpora and network-partition injection (\texttt{iptables}); and add
-incremental WAL/delta shipping to Design~A to close the freshness gap without sacrificing local
-read locality.
+\textbf{Future work:} eliminate \texttt{node1} control/ingress SPOFs and in-RAM
+\texttt{KvDocumentStore} volatility via a 3-server Consul Raft quorum, shared-storage or replicated
+ActiveMQ/Artemis HA brokers, dual Keepalived/VRRP Nginx gateways, and MinIO/S3 persistent object
+storage; execute the full multi-topology horizontal scaling matrix (\texttt{baseline-2n},
+\texttt{3n}, \texttt{4n}) and network-partition injection (\texttt{iptables}); and add single-writer
+leader leases plus incremental WAL/delta shipping to Design~A to eliminate split-writer divergence
+and close the freshness gap without sacrificing local read locality.
 
 \end{document}

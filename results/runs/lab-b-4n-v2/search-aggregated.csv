@@ -1,0 +1,4 @@
+run_id,concurrency,repetitions,rps_mean,rps_stddev,rps_ci95,mean_ms,mean_ms_ci95,p95_ms_mean,p95_ms_stddev,p95_ms_ci95,p99_ms_mean,total_errors
+lab-b-4n-v2,1,2,86.479,0.904,8.125,11.471,1.188,15.901,0.018,0.159,20.004,0
+lab-b-4n-v2,8,2,596.885,8.64,77.627,13.337,1.696,22.181,0.484,4.345,27.876,0
+lab-b-4n-v2,16,2,803.0,15.409,138.438,19.865,3.488,33.774,0.595,5.349,41.564,0

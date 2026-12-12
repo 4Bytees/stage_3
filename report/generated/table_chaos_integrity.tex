@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Availability phases and post-recovery integrity reconciliation.}
+\label{tab:chaos-integrity}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllllllll}
+\toprule
+run\_id & Design & Stopped & Phase & HTTP 200 & 5xx/timeout & IDs checked & Confirmed lost & In-flight & Duplicates \\
+\midrule
+20261209T140743Z-d5130abe & Design A & 1 & warmup & 38 & 0 & 15 & 0 & 0 & 0 \\
+20261209T140743Z-d5130abe & Design A & 1 & unavailable\_window & 10 & 0 & 15 & 0 & 0 & 0 \\
+20261209T140743Z-d5130abe & Design A & 1 & recovery & 77 & 13 & 15 & 0 & 0 & 0 \\
+20261209T142233Z-667d14c6 & Design B & 1 & warmup & 29 & 0 & 15 & 0 & 0 & 0 \\
+20261209T142233Z-667d14c6 & Design B & 1 & unavailable\_window & 8 & 0 & 15 & 0 & 0 & 0 \\
+20261209T142233Z-667d14c6 & Design B & 1 & recovery & 72 & 0 & 15 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

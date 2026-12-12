@@ -1,0 +1,4 @@
+timestamp,run_id,design,scaling_configuration,cumulative_books,incremental_books,ingestion_elapsed_seconds,ingestion_docs_per_second,index_elapsed_seconds,index_docs_per_second,real_postings,real_postings_per_second,index_books_reported,index_size_mb
+2026-12-09T13:55:05.592637600Z,lab-a-4n-v2,design-a,4n,25,25,0.911,27.437,4.463,5.602,8382,1878.317,607,39.04
+2026-12-09T13:55:26.983744400Z,lab-a-4n-v2,design-a,4n,100,75,3.195,23.471,10.839,6.92,25017,2308.105,627,39.55
+2026-12-09T13:56:01.037147600Z,lab-a-4n-v2,design-a,4n,250,150,6.699,22.392,19.875,7.547,50033,2517.409,594,40.11
