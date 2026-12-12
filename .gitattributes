@@ -1,0 +1,9 @@
+# Exclude academic report and benchmark artifacts from GitHub language stats
+report/** linguist-documentation
+report/generated/** linguist-generated=true
+results/** linguist-vendored
+
+# Exclude minimal frontend config/entry files
+webapp/eslint.config.js linguist-detectable=false
+webapp/postcss.config.js linguist-detectable=false
+webapp/index.html linguist-detectable=false
