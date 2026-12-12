@@ -1,16 +1,18 @@
 package com.fourbytees.worker.http;
 
-import com.fourbytees.common.http.ApiErrors;
-import com.fourbytees.common.spi.SnapshotSupport;
-import io.javalin.Javalin;
-import io.javalin.http.Context;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.fourbytees.common.http.ApiErrors;
+import com.fourbytees.common.spi.SnapshotSupport;
+
+import io.javalin.Javalin;
+import io.javalin.http.Context;
 
 /**
  * Snapshot download endpoint ({@code GET /internal/snapshot/{version}}) backed by the SPI {@link SnapshotSupport}.
@@ -53,6 +55,9 @@ final class SnapshotRoutes {
         }
         Path file = snap.get();
         try {
+            if (!Files.isRegularFile(file)) {
+                throw new IOException("Snapshot path is not a regular file");
+            }
             long size = Files.size(file);
             var stream = Files.newInputStream(file); // Javalin closes the stream after sending it
             ctx.status(200)
