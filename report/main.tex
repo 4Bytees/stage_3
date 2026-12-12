@@ -276,6 +276,51 @@ and reload it with \texttt{SIGHUP}. Public traffic on port 7000 is restricted st
 \texttt{GET /gateway/health}; \texttt{/internal/*}, \texttt{/ingest*}, \texttt{/index*},
 \texttt{/ready}, and \texttt{/metrics} return HTTP 403 and are never proxied.
 
+\paragraph{Work claiming, deduplication, retries, and takeover.}
+Duplicate downloads are prevented before HTTP fetching because \texttt{CrawlRole} and
+\texttt{CrawlTaskQueue} check \texttt{KvDocumentStore} for existing document records prior to
+downloading. When ActiveMQ is unreachable, \texttt{OutboxService} persists failed publication
+intents and retries them asynchronously while synchronous HTTP ingestion fails closed with
+\texttt{503 publish\_pending} (\texttt{published: false}). On the indexing path,
+\texttt{IndexingOrchestrator} acquires a time-bounded \texttt{BookClaim} lease per document so that
+if an indexer crashes mid-book, lease expiration permits automatic \emph{lease takeover} by a
+surviving indexer; meanwhile, \texttt{BookDownloadedHandler} retries transient failures up to
+\textbf{3 attempts} before routing unrecoverable messages to the ActiveMQ Dead-Letter Queue (DLQ).
+
+\paragraph{Live bootstrap without manual file copying and Design B lookup path.}
+When an operator reassigns roles live via \texttt{RoleManager} (\texttt{PUT}/\texttt{POST /internal/roles}),
+the worker immediately accesses raw corpus documents in the shared \texttt{KvDocumentStore} without
+manual file transfers. In Design~A, a newly promoted \texttt{search} worker invokes
+\texttt{\seqsplit{SqliteSnapshotBootstrapper}} and \texttt{\seqsplit{SnapshotSyncService}} to pull the latest announced
+SQLite snapshot over HTTP, verify its SHA-256 checksum, and atomically swap it into its local
+read pool before reporting \texttt{/ready} HTTP~200. In Design~B, no local snapshot bootstrap is
+needed: every \texttt{/search} query resolves each normalized term in \textbf{1 TCP hop} to its
+Hazelcast partition owner via $\mathrm{hash}(\text{term}) \bmod 271$ and fetches matching book
+metadata from the partitioned \texttt{books} map (\texttt{backupCount=1}).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Public Nginx gateway routing, path translation, and access policy (\texttt{deploy/gateway/nginx.conf}).}
+\label{tab:gateway-routing}
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Public route (\texttt{:7000}) & Internal target (\texttt{:708x}) & Path translation & Access policy\\
+\midrule
+\texttt{GET /gateway/health} & Local Nginx (no upstream) & Local response (\texttt{200 "ok"}) & Public \texttt{200} liveness check\\
+\texttt{GET /search} & \texttt{http://search\_backend} & 1:1 pass-through (no prefix strip) & Public \texttt{200}; non-\texttt{GET} denied\\
+\texttt{GET /search/filters} & \texttt{http://search\_backend} & 1:1 pass-through (no prefix strip) & Public \texttt{200}; non-\texttt{GET} denied\\
+\texttt{GET /books/\{id\}} & \texttt{http://search\_backend} & 1:1 (\texttt{\^{}/books/[\^{}/]+\$}, no strip) & Public \texttt{200}; non-\texttt{GET} denied\\
+\texttt{/internal/*}, \texttt{/ingest*}, \texttt{/index*}, \texttt{/ready}, \texttt{/metrics} & Blocked at edge & Not proxied & \texttt{403 Forbidden} (fallback \texttt{/}: \texttt{404})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Upstream proxying uses \texttt{proxy\_connect\_timeout=3s}, \texttt{proxy\_read\_timeout=15s}, and
+\texttt{proxy\_next\_upstream\_tries=2} (retrying \texttt{error}, \texttt{timeout}, \texttt{502},
+\texttt{503}, and \texttt{504}) while preserving attribution headers \texttt{X-Request-Id},
+\texttt{X-Node-Id}, \texttt{X-Worker-Id}, \texttt{X-Node-Host}, and \texttt{X-Served-Version}.
+
 \section*{4. Experimental method}
 \addcontentsline{toc}{section}{4. Experimental method}
 All experiments are driven by the Java 17 automation CLI (\texttt{\seqsplit{devops-automation.jar}}) and save
@@ -308,7 +353,10 @@ Real unique postings counts are computed directly with \texttt{BodyTokenizer} ra
         sustained 20-second multi-term round-robin windows repeated twice per paired \texttt{-v2}
         run (3 repetitions in the \texttt{lab-b-4n} reference run), reporting mean, standard
         deviation, and 95\,\% Student-$t$ confidence intervals alongside p50, p95, p99, and maximum
-        latencies. Because Docker TCP \texttt{:2375} remained closed across LAN hosts, each physical
+        latencies. Note that 95\,\% confidence intervals with \texttt{repetitions=2} use
+        $t_{0.975,1} = 12.71$ ($df=1$), which mathematically widens the reported interval in
+        \texttt{lab-a-4n-v2} at $c=16$ relative to runs with $n \ge 3$ ($t_{0.975,2} = 4.30$, as in
+        \texttt{lab-b-4n}). Because Docker TCP \texttt{:2375} remained closed across LAN hosts, each physical
         workstation ran \texttt{\seqsplit{devops-monitor.jar} \seqsplit{resource-sampler} --host-label node1..node4}
         concurrently, producing \texttt{\seqsplit{resources-node1..4.csv}} merged by \texttt{RunLoader}.
   \item \textbf{Controlled parallel chaos and multi-node fault-tolerance boundaries:} chaos
@@ -347,6 +395,28 @@ Recovery & Consul/Nginx propagation (ms), chaos availability \& integrity & \tex
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\paragraph{Reproducibility and tokenization contract.}
+All source code, Compose profiles, and raw laboratory runs are tracked on branch \texttt{main} of
+\url{https://github.com/4bytees/stage_3}. Both indexing backends share the exact deterministic
+tokenization contract implemented in \texttt{BodyTokenizer.java}: UTF-8 text is lowercased via
+\texttt{toLowerCase()}, tokenized with regex \texttt{\textbackslash{}b[a-z]\{3,\}\textbackslash{}b}
+(excluding digits, punctuation, and 1--2-character words), and filtered against a fixed set of
+30 English stop words (\texttt{a}, \texttt{an}, \texttt{and}, \texttt{are}, \texttt{as},
+\texttt{at}, \texttt{be}, \texttt{but}, \texttt{by}, \texttt{for}, \texttt{if}, \texttt{in},
+\texttt{into}, \texttt{is}, \texttt{it}, \texttt{no}, \texttt{not}, \texttt{of}, \texttt{on},
+\texttt{or}, \texttt{such}, \texttt{that}, \texttt{the}, \texttt{their}, \texttt{then},
+\texttt{there}, \texttt{these}, \texttt{they}, \texttt{this}, \texttt{to}); 0-based positional
+postings record \texttt{wordIndex}, which increments on every regex match (including stop words),
+and \texttt{normalizeQueryTerm} trims, lowercases, extracts the first matching word, and rejects
+stop words. Every experiment is reproduced with the packaged Java~17 CLIs:
+\begin{itemize}
+  \item \texttt{java -jar devops/automation/target/devops-automation.jar corpus-server --port 8090 --seed 42 --words-per-book 400 --vocab-size 2000}
+  \item \texttt{java -jar devops/automation/target/devops-automation.jar benchmark --design \{a|b\} --scaling-config 4n --batch-sizes 25,100,250 --incremental-batch-size 20 --freshness-probes 5 --concurrencies 1,8,16 --repetitions 2}
+  \item \texttt{java -jar devops/automation/target/devops-automation.jar chaos --design \{a|b\} --declared-tolerance-nodes 1}
+  \item \texttt{java -jar devops/automation/target/devops-automation.jar verify-discovery --gateway-url http://10.22.146.67:7000 --consul-url http://10.22.146.67:8500}
+  \item \texttt{java -jar devops/monitor/target/devops-monitor.jar resource-sampler --host-label node\{1..4\} --containers design-\{a|b\}-worker-\{1..4\}}
+\end{itemize}
 
 \subsection*{Limitations: physical scaling scope (\texttt{4n}) and multi-topology (\texttt{2n}/\texttt{3n}/\texttt{4n}) design}
 A strict methodological boundary applies to the scaling claims in this report: \textbf{the physical
@@ -423,6 +493,42 @@ the public gateway on \texttt{10.22.146.67:7000}:
         \textbf{1,048\,ms}, again with \textbf{0 requests} routed to the removed worker and
         \textbf{0 HTTP~5xx/timeouts}.
 \end{itemize}
+
+Table~\ref{tab:discovery-trace} presents six representative rows (\texttt{before}, \texttt{during},
+and \texttt{after} the \texttt{node3} hot-toggle) extracted directly from
+\texttt{\seqsplit{discovery-lifecycle.csv}} in runs \texttt{\seqsplit{20261209T125923Z-2c9e36ac}} (Design~A) and
+\texttt{\seqsplit{20261209T150614Z-8e70c860}} (Design~B), evidencing Consul membership transitions and
+direct \texttt{X-Worker-Id} attribution across both \texttt{worker-node3-a/b} and
+\texttt{worker-node4-a/b} (note that \texttt{\seqsplit{discovery-lifecycle.csv}} records UTC timestamps,
+\texttt{epoch\_ms}, and \texttt{gateway\_worker\_id} rather than per-probe \texttt{request\_id}
+strings, which are persisted in \texttt{worker-matrix.json}). Regarding attribution scope,
+\texttt{worker-matrix.json} verified one distinct role per physical host (\texttt{ingest} on
+\texttt{node1}, \texttt{index} on \texttt{node2}, \texttt{search} on \texttt{node3}, complemented by
+gateway \texttt{search} attribution on \texttt{node4}) plus the live hot-swap on \texttt{node2},
+leaving an exhaustive $4 \times 3 = 12$ node-by-role matrix as an explicit bounded scope of the
+laboratory session.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Representative Consul/Nginx hot-toggle observations from \texttt{discovery-lifecycle.csv} (Design A and Design B).}
+\label{tab:discovery-trace}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllll}
+\toprule
+Run ID (Design) & Phase & Timestamp (UTC) & Consul passing & Effective membership & Gateway HTTP (ms) & Attributed worker\\
+\midrule
+\texttt{20261209T125923Z-2c9e36ac} (A) & Before & \texttt{12:59:32.254Z} & 2 & \texttt{worker-node3-a; worker-node4-a} & 200 (25.56) & \texttt{worker-node3-a}\\
+\texttt{20261209T125923Z-2c9e36ac} (A) & During & \texttt{12:59:42.592Z} & 1 & \texttt{worker-node4-a} & 200 (10.72) & \texttt{worker-node4-a}\\
+\texttt{20261209T125923Z-2c9e36ac} (A) & After & \texttt{13:00:01.809Z} & 2 & \texttt{worker-node3-a; worker-node4-a} & 200 (8.05) & \texttt{worker-node3-a}\\
+\midrule
+\texttt{20261209T150614Z-8e70c860} (B) & Before & \texttt{15:06:22.773Z} & 2 & \texttt{worker-node3-b; worker-node4-b} & 200 (15.37) & \texttt{worker-node3-b}\\
+\texttt{20261209T150614Z-8e70c860} (B) & During & \texttt{15:06:33.225Z} & 1 & \texttt{worker-node4-b} & 200 (27.96) & \texttt{worker-node4-b}\\
+\texttt{20261209T150614Z-8e70c860} (B) & After & \texttt{15:06:52.706Z} & 2 & \texttt{worker-node3-b; worker-node4-b} & 200 (14.91) & \texttt{worker-node3-b}\\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \FloatBarrier
 
@@ -665,11 +771,26 @@ Figure~\ref{fig:chaos-timeline}):
   \item \textbf{Design A (\texttt{\seqsplit{20261209T140743Z-d5130abe}}):} served \textbf{38/38} HTTP~200 in
         \texttt{warmup} (mean 6.87\,ms, p95 8.48\,ms) and \textbf{10/10} HTTP~200 during
         \texttt{unavailable\_\allowbreak{}window} (mean 6.91\,ms, p95 8.68\,ms) via surviving
-        \texttt{worker-node4-a}. During \texttt{recovery} (\textbf{77/90} HTTP~200, 13 transient
-        5xx responses while restarted \texttt{worker-node3-a} resynchronized its 40\,MB SQLite
-        snapshot under \texttt{READY\_\allowbreak{}VERSION\_\allowbreak{}TOLERANCE=0}), all \textbf{15/15} concurrent chaos
-        documents (\texttt{200000..200014}) were ingested, published, indexed, and verified with
-        \textbf{0 confirmed lost, 0 in-flight, and 0 duplicates}.
+        \texttt{worker-node4-a}. During \texttt{recovery} (\textbf{77/90} HTTP~200), forensic
+        inspection of \texttt{chaos-traffic.csv} isolates a \textbf{0\,\% search-success window of
+        3.202\,s} consisting of exactly \textbf{13 consecutive HTTP~502 responses} (\textbf{0}
+        HTTP~503 and \textbf{0} client timeouts on \texttt{/search}) between
+        \texttt{14:08:46.360Z} and \texttt{14:08:49.561Z} (\textbf{3.789\,s} elapsed between the
+        last pre-outage HTTP~200 on \texttt{worker-node3-a} at \texttt{14:08:46.094Z} and the first
+        post-outage HTTP~200 on \texttt{worker-node4-a} at \texttt{14:08:49.883Z}).
+        \emph{Measured fact:} concurrent \texttt{/ready} probes recorded \textbf{30 HTTP~503}
+        responses across \emph{both} \texttt{worker-node3-a} (16) and \texttt{worker-node4-a} (14)
+        from \texttt{14:08:45.563Z} to \texttt{14:08:49.568Z} (plus 37 transport-level
+        \texttt{IOException}/\texttt{ConnectException} errors during container stop/restart), ending
+        when \texttt{worker-node4-a} returned HTTP~200 on \texttt{/ready} at \texttt{14:08:49.309Z}.
+        \emph{Causal hypothesis:} when a new SQLite snapshot version was published under strict
+        \texttt{READY\_\allowbreak{}VERSION\_\allowbreak{}TOLERANCE=0}, both search workers simultaneously failed
+        \texttt{/ready} while catching up; within Consul's \texttt{2s} health-check interval,
+        \texttt{consul-template} emptied Nginx's \texttt{search\_backend} pool, causing Nginx to
+        emit HTTP~502 until \texttt{worker-node4-a} completed synchronization and passed
+        \texttt{/ready}. Post-recovery, all \textbf{15/15} concurrent chaos documents
+        (\texttt{200000..200014}) were ingested, published, indexed, and verified with \textbf{0
+        confirmed lost, 0 in-flight, and 0 duplicates}.
   \item \textbf{Design B (\texttt{\seqsplit{20261209T142233Z-667d14c6}}):} achieved \textbf{100\,\% search
         availability across every phase} --- \textbf{29/29} HTTP~200 in \texttt{warmup} (mean
         13.74\,ms, p95 24.21\,ms), \textbf{8/8} HTTP~200 during \texttt{unavailable\_\allowbreak{}window} (mean
@@ -677,13 +798,33 @@ Figure~\ref{fig:chaos-timeline}):
         5xx/timeouts, mean 11.14\,ms, p95 16.85\,ms). Cluster diagnostics
         (\texttt{\seqsplit{chaos-cluster-diagnostics.json}}) confirm that Hazelcast promoted synchronous
         backups and rebalanced all \textbf{271 primary + 271 backup partitions} from 4 members
-        ($68/68/68/67$) to the 3 surviving members ($90/91/90$) with zero index data loss
-        (\texttt{confirmed\_lost=0, duplicates=0}; the 15 concurrent chaos ingest probes recorded
-        \texttt{ingest\_status=failed} only because \texttt{corpus-server:8090} on \texttt{node1}
-        had not yet been started prior to \texttt{lab-b-4n}).
+        ($68/68/68/67$) to the 3 surviving members ($90/91/90$) with \texttt{confirmed\_lost=0} and
+        \texttt{duplicates=0}. Explicitly, \texttt{confirmed\_lost=0} in this run validates
+        preservation of the \textbf{pre-existing index} across the 271-partition rebalance;
+        concurrent writes during failure were \textbf{not exercised} in this physical run because
+        \texttt{corpus-server:8090} on \texttt{node1} was stopped (\texttt{ingest\_status=failed}
+        on the 15 chaos probes), and concurrent write-path failover is validated in the embedded
+        multi-node suite (\texttt{\seqsplit{HazelcastChaosFailoverRebalanceTest}}).
 \end{itemize}
 
 \input{generated/table_chaos_integrity.tex}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Fault-tolerance summary across Design A and Design B physical chaos runs.}
+\label{tab:chaos-summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllll}
+\toprule
+Design & Concurrent losses tested & Runs w/ 0 interruption & Observed unavailability & Runs w/ 0 data loss (\texttt{run\_id})\\
+\midrule
+Design A & 1-node automated + 2-node interactive demo & 0/1 & 3.202\,s (13$\times$502; 3.789\,s OK-to-OK) & 1/1 (\texttt{20261209T140743Z-d5130abe})\\
+Design B & 1-node automated + 2-node interactive demo & 1/1 & 0.000\,s (0 errors) & 1/1 pre-existing index (\texttt{20261209T142233Z-667d14c6})\\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \begin{figure}[htbp]
 \centering
@@ -732,7 +873,9 @@ deterministically by the embedded multi-node test suites
 Based strictly on the paired 4-PC laboratory evidence (\texttt{lab-a-4n-v2} vs.\
 \texttt{lab-b-4n-v2}) and the chaos/discovery runs, neither architecture dominates every dimension;
 the measured data establishes a sharp quantitative boundary between \textbf{read-optimized local
-snapshots (Design~A)} and \textbf{freshness/write-optimized partitioned RAM (Design~B)}:
+snapshots (Design~A)} and \textbf{freshness/write-optimized partitioned RAM (Design~B)}. This
+recommendation is strictly bounded to the evaluated \texttt{4n} physical topology and the
+$\sim$600-book laboratory corpus:
 
 \begin{itemize}
   \item \textbf{Recommended primary choice for read-dominant search workloads --- Design A
