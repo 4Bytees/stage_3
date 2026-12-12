@@ -18,28 +18,32 @@ public final class LatexTableWriter {
 
     public static void writeAll(List<RunLoader.LoadedRun> runs, Path outputDir) throws IOException {
         Files.createDirectories(outputDir);
-        writeTable(outputDir.resolve("table_node_task_matrix.tex"),
+        writeTabularxTable(outputDir.resolve("table_node_task_matrix.tex"),
                 "Node-by-task execution evidence.", "tab:node-task-matrix",
+                ">{\\raggedright\\arraybackslash}p{2.3cm}ll>{\\raggedright\\arraybackslash}X>{\\raggedright\\arraybackslash}X>{\\raggedright\\arraybackslash}X",
                 List.of("run_id", "Node host", "Worker ID", "Crawl / ingest evidence", "Index evidence", "Search evidence"),
                 collectMatrixRows(runs));
 
-        writeTable(outputDir.resolve("table_benchmark_comparison.tex"),
+        writeResizedTable(outputDir.resolve("table_benchmark_comparison.tex"),
                 "Benchmark comparison by design and scaling configuration (mean ± 95% CI when repeated).",
                 "tab:benchmark-comparison",
+                "lllrrrrrr",
                 List.of("run_id", "Design", "Config", "Ingest docs/s", "Index docs/s", "Real postings/s",
                         "Freshness ms", "Search req/s (max c)", "p95 ms (max c)"),
                 collectBenchmarkRows(runs));
 
-        writeTable(outputDir.resolve("table_incremental_indexing.tex"),
+        writeResizedTable(outputDir.resolve("table_incremental_indexing.tex"),
                 "Fixed-batch incremental indexing cost across growing index sizes.",
                 "tab:incremental-indexing",
+                "lllrrrrr",
                 List.of("run_id", "Design", "Config", "Index docs before", "Batch docs",
                         "Index elapsed (s)", "Index docs/s", "Real postings/s"),
                 collectIncrementalRows(runs));
 
-        writeTable(outputDir.resolve("table_chaos_integrity.tex"),
+        writeResizedTable(outputDir.resolve("table_chaos_integrity.tex"),
                 "Availability phases and post-recovery integrity reconciliation.",
                 "tab:chaos-integrity",
+                "llllrrrrrr",
                 List.of("run_id", "Design", "Stopped", "Phase", "HTTP 200", "5xx/timeout",
                         "IDs checked", "Confirmed lost", "In-flight", "Duplicates"),
                 collectChaosRows(runs));
@@ -47,28 +51,56 @@ public final class LatexTableWriter {
 
     public static void writeTable(Path path, String caption, String label,
                                   List<String> headers, List<List<String>> rows) throws IOException {
-        String cols = "l".repeat(headers.size());
+        writeResizedTable(path, caption, label, "l".repeat(headers.size()), headers, rows);
+    }
+
+    private static void writeResizedTable(Path path, String caption, String label, String colSpec,
+                                          List<String> headers, List<List<String>> rows) throws IOException {
         StringBuilder sb = new StringBuilder();
         sb.append("\\begin{table}[htbp]\n\\centering\n\\scriptsize\n");
         sb.append("\\caption{").append(texEscape(caption)).append("}\n");
         sb.append("\\label{").append(texEscape(label)).append("}\n");
         sb.append("\\resizebox{\\textwidth}{!}{%\n");
-        sb.append("\\begin{tabular}{").append(cols).append("}\n\\toprule\n");
-        sb.append(joinEscaped(headers)).append(" \\\\\n\\midrule\n");
+        sb.append("\\begin{tabular}{").append(colSpec).append("}\n\\toprule\n");
+        sb.append(joinEscaped(headers, false)).append(" \\\\\n\\midrule\n");
         if (rows.isEmpty()) {
             sb.append("\\multicolumn{").append(headers.size()).append("}{c}{No matching run artifacts found} \\\\\n");
         } else {
             for (List<String> row : rows) {
-                sb.append(joinEscaped(row)).append(" \\\\\n");
+                sb.append(joinEscaped(row, false)).append(" \\\\\n");
             }
         }
         sb.append("\\bottomrule\n\\end{tabular}%\n}\n\\end{table}\n");
         Files.writeString(path, sb.toString(), StandardCharsets.UTF_8);
     }
 
+    private static void writeTabularxTable(Path path, String caption, String label, String colSpec,
+                                           List<String> headers, List<List<String>> rows) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        sb.append("\\begin{table}[htbp]\n\\centering\n\\scriptsize\n");
+        sb.append("\\setlength{\\tabcolsep}{4pt}\n");
+        sb.append("\\caption{").append(texEscape(caption)).append("}\n");
+        sb.append("\\label{").append(texEscape(label)).append("}\n");
+        sb.append("\\begin{tabularx}{\\textwidth}{").append(colSpec).append("}\n\\toprule\n");
+        sb.append(joinEscaped(headers, false)).append(" \\\\\n\\midrule\n");
+        if (rows.isEmpty()) {
+            sb.append("\\multicolumn{").append(headers.size()).append("}{c}{No matching run artifacts found} \\\\\n");
+        } else {
+            for (List<String> row : rows) {
+                sb.append(joinEscaped(row, true)).append(" \\\\\n");
+            }
+        }
+        sb.append("\\bottomrule\n\\end{tabularx}\n\\end{table}\n");
+        Files.writeString(path, sb.toString(), StandardCharsets.UTF_8);
+    }
+
     public static String texEscape(String raw) {
+        return texEscapeInternal(raw, false);
+    }
+
+    private static String texEscapeInternal(String raw, boolean allowBreaks) {
         if (raw == null || raw.isBlank()) return "n/a";
-        StringBuilder out = new StringBuilder(raw.length() + 16);
+        StringBuilder out = new StringBuilder(raw.length() + 24);
         for (int i = 0; i < raw.length(); i++) {
             char c = raw.charAt(i);
             switch (c) {
@@ -77,7 +109,8 @@ public final class LatexTableWriter {
                 case '%' -> out.append("\\%");
                 case '$' -> out.append("\\$");
                 case '#' -> out.append("\\#");
-                case '_' -> out.append("\\_");
+                case '_' -> out.append(allowBreaks ? "\\_\\allowbreak{}" : "\\_");
+                case '-' -> out.append(allowBreaks ? "-\\allowbreak{}" : "-");
                 case '{' -> out.append("\\{");
                 case '}' -> out.append("\\}");
                 case '~' -> out.append("\\textasciitilde{}");
@@ -89,11 +122,11 @@ public final class LatexTableWriter {
         return out.toString();
     }
 
-    private static String joinEscaped(List<String> cells) {
+    private static String joinEscaped(List<String> cells, boolean allowBreaks) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < cells.size(); i++) {
             if (i > 0) sb.append(" & ");
-            sb.append(texEscape(cells.get(i)));
+            sb.append(texEscapeInternal(cells.get(i), allowBreaks));
         }
         return sb.toString();
     }

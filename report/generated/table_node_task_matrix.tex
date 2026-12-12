@@ -1,17 +1,16 @@
 \begin{table}[htbp]
 \centering
 \scriptsize
+\setlength{\tabcolsep}{4pt}
 \caption{Node-by-task execution evidence.}
 \label{tab:node-task-matrix}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llllll}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm}ll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
 \toprule
 run\_id & Node host & Worker ID & Crawl / ingest evidence & Index evidence & Search evidence \\
 \midrule
-20261209T125850Z-786141b2 & 10.22.146.67 & worker-node1-a & matrix-20261209T125858Z-6a9d7d02; HTTP 200 & n/a & n/a \\
-20261209T125850Z-786141b2 & 10.22.146.71 & worker-node2-a & n/a & matrix-20261209T125859Z-938984c6; HTTP 200 & n/a \\
-20261209T125850Z-786141b2 & 10.22.146.72 & worker-node3-a & n/a & n/a & matrix-20261209T125900Z-9b5a7d8c; HTTP 200 \\
+20261209T125850Z-\allowbreak{}786141b2 & 10.22.146.67 & worker-\allowbreak{}node1-\allowbreak{}a & matrix-\allowbreak{}20261209T125858Z-\allowbreak{}6a9d7d02; HTTP 200 & n/a & n/a \\
+20261209T125850Z-\allowbreak{}786141b2 & 10.22.146.71 & worker-\allowbreak{}node2-\allowbreak{}a & n/a & matrix-\allowbreak{}20261209T125859Z-\allowbreak{}938984c6; HTTP 200 & n/a \\
+20261209T125850Z-\allowbreak{}786141b2 & 10.22.146.72 & worker-\allowbreak{}node3-\allowbreak{}a & n/a & n/a & matrix-\allowbreak{}20261209T125900Z-\allowbreak{}9b5a7d8c; HTTP 200 \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabularx}
 \end{table}
