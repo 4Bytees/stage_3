@@ -1,6 +1,7 @@
 # Exclude academic report and benchmark artifacts from GitHub language stats
-report/** linguist-documentation
-report/generated/** linguist-generated=true
+*.tex linguist-documentation
+report/* linguist-documentation
+report/generated/* linguist-generated=true
 results/** linguist-vendored
 
 # Exclude minimal frontend config/entry files
