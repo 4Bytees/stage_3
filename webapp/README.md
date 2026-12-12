@@ -1,6 +1,6 @@
 # Stage 3 Webapp — Distributed Search & Live Telemetry Console
 
-React 18 + strict TypeScript + Vite + Tailwind CSS frontend for the `4Bytees/stage_3` public search
+React 18 + strict TypeScript + Vite + Tailwind CSS frontend for the `4bytees/stage_3` public search
 API. It runs strictly against the public Nginx gateway (`gateway:80` in Docker Compose or
 `http://localhost:7000` in local Vite dev mode) and never touches internal worker endpoints.
 

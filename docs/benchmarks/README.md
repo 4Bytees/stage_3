@@ -1,6 +1,6 @@
 # Cluster verification, monitoring, and benchmark tools (Java 17)
 
-All verification, monitoring, benchmarking, chaos, and report-generation workflows are implemented
+All verification, monitoring, benchmarking, and chaos workflows are implemented
 in Java 17 under three Maven modules built by `mvn clean package`:
 
 - `devops/monitor/target/devops-monitor.jar`
@@ -76,8 +76,7 @@ java -jar devops/monitor/target/devops-monitor.jar resource-sampler \
 Repeat with `--host-label node3` on `node3` and `--host-label node4` on `node4`. Each CSV records
 `cpu_percent`, `mem_working_set_mib`, `net_in_bytes` (RX), `net_out_bytes` (TX), and block I/O per
 host and container. Copy `resources-node2.csv`, `resources-node3.csv`, and `resources-node4.csv`
-into `results/runs/<run_id>/` on the report host; `RunLoader` automatically merges and deduplicates
-`resources.csv` + `resources-*.csv` when generating `fig_resource_footprint.png`.
+into `results/runs/<run_id>/` alongside `resources.csv` (or `resources-node1.csv`) for complete per-host telemetry.
 
 ## 4. Deterministic realistic corpus and comparative benchmarks
 
@@ -126,8 +125,8 @@ What is measured and recorded in `results/runs/<run_id>/`:
   parameters (including `search_queries`), search-equivalence check summary, all series, and
   aggregated 95 % confidence intervals.
 - `expected_query_results.json` — full paginated equivalence verification (`query`, `http_status`,
-  `total`, sorted `book_ids`, `duplicate_ids`) across all benchmark terms and ground-truth ID probes;
-  validated automatically across paired Design A vs Design B runs by `report --strict-pairing`.
+  `total`, sorted `book_ids`, `duplicate_ids`) across all benchmark terms and ground-truth ID probes,
+  enabling strict Design A vs. Design B result parity checks.
 - `ingestion-indexing.csv` — cumulative tier throughput with real postings and real `index_size_MB`.
 - `incremental-indexing.csv` — fixed-batch incremental update cost as index size grows.
 - `freshness.csv` — clean per-document freshness from commit/update to first `/search` visibility.
@@ -156,19 +155,8 @@ java -jar devops/automation/target/devops-automation.jar chaos \
 ```
 
 Stopping more containers than `--declared-tolerance-nodes` (default `1`) automatically marks the
-run as a **limit test** (`limit_test: true` in `chaos.json` and `(limit test)` in
-`table_chaos_integrity.tex`). Containers are stopped and restarted in parallel (`CompletableFuture`),
+run as a **limit test** (`limit_test: true` in `chaos.json`). Containers are stopped and restarted in parallel (`CompletableFuture`),
 cluster diagnostics are snapshotted before/during/after (`chaos-cluster-diagnostics.json`), resource
 telemetry runs concurrently, and `chaos-availability.csv` is recorded independently from
 `chaos-integrity.csv` (which distinguishes `confirmed_lost`, `in_flight_or_pending`, and
 `duplicate_result_ids`).
-
-## 6. Pure-Java report figures and LaTeX tables
-
-```text
-java -jar devops/automation/target/devops-automation.jar report --strict-pairing
-```
-
-Validates paired Design A vs Design B parameters and writes 5 PNG charts (300 DPI, via XChart) and
-4 LaTeX tables into `report/generated/`. Pass `--mock-sample` only for offline pipeline smoke
-checks (never include mock output in the submitted laboratory results).
