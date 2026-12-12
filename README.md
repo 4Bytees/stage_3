@@ -13,10 +13,11 @@ benchmarking, chaos testing, and pure-Java 300-DPI report generation.
 
 | Tool | Required version |
 |---|---|
-| Java | 17 (the Maven compiler target is `release 17`) |
-| Maven | 3.9 or newer |
+| Java | 17 (`release 17`; container build `maven:3.9.6-eclipse-temurin-17`, runtime `eclipse-temurin:17-jre-jammy`) |
+| Maven | 3.9 or newer (`3.9.6` pinned in container builds) |
 | Docker Engine | 24.0 or newer |
 | Docker Compose | v2.20 or newer (`docker compose`, not legacy `docker-compose`) |
+| Node.js & npm | Node.js 20 LTS (`node:20-alpine` in `webapp/Dockerfile`) & npm 10+ (for local `webapp/` builds & Vitest) |
 
 The worker image is built from `maven:3.9.6-eclipse-temurin-17` and runs on
 `eclipse-temurin:17-jre-jammy` using a direct JSON-exec `ENTRYPOINT` with the official Hazelcast
@@ -102,13 +103,13 @@ responses. Direct worker and Consul endpoints are for trusted cluster traffic on
 
 | Component | Pinned version / setting | Purpose |
 |---|---|---|
-| Hazelcast | `5.3.6`; `HZ_BACKUP_COUNT=1`; `HZ_CP_MEMBER_COUNT=0` (AP mode) | Cluster coordination and Design B distributed index |
-| ActiveMQ Classic | `5.18.3`; TCP `61616`; `alwaysSyncSend=true` | Durable asynchronous crawl/index events |
-| SQLite JDBC | `3.45.1.0` | Per-worker Design A index |
-| Consul | `1.17.3` | Worker registration and `/ready` health checks |
-| Consul Template | `0.39.1` (native `-exec`) | Render healthy Nginx search upstream and send `SIGHUP` |
-| Nginx | `1.27-alpine` | Public gateway on TCP `7000` |
-| Deterministic corpus & reports | Java 17 (`devops-automation.jar`, XChart `3.8.8`); TCP `8090` | Reproducible realistic corpus, benchmarks, chaos, and 300-DPI PNG/LaTeX artifacts |
+| Hazelcast | `5.3.6`; `HZ_BACKUP_COUNT=1`; `HZ_INDEX_BACKUP_COUNT=1`; `HZ_CP_MEMBER_COUNT=0` (AP mode); `HZ_INDEX_FAIL_READY_ON_PARTITION_LOSS=true` | Cluster coordination, `KvDocumentStore`, and Design B 271-partition RAM index |
+| ActiveMQ Classic | `5.18.3`; TCP `61616`; `alwaysSyncSend=true`; per-consumer JMS connections with `1s..30s` backoff | Durable asynchronous `books.downloaded` crawl-to-index events |
+| SQLite JDBC | `3.45.1.0`; `SQLITE_READ_POOL=4`; `VACUUM INTO` snapshots (`PUBLISH_INTERVAL_MS=15000`, `READY_VERSION_TOLERANCE=0`) | Per-worker Design A local B-tree index and atomic HTTP+SHA-256 snapshot swaps |
+| Consul | `1.17.3`; HTTP `/ready` check (`Interval=2s`, `Timeout=1s`, `DeregisterCriticalServiceAfter=5m`) | Dynamic `search-worker` registration and health gating |
+| Consul Template | `0.39.1` (native `-exec="nginx -g 'daemon off;'" -exec-reload-signal=SIGHUP`) | Render healthy Nginx `search_backend` upstream and zero-downtime `SIGHUP` reload |
+| Nginx | `1.27-alpine` | Public API gateway on TCP `7000` (strict route allowlist; blocks `/internal*`, `/ingest*`, `/index*`, `/ready`, `/metrics` with `403`) |
+| Deterministic corpus & reports | Java 17 (`devops-automation.jar`, XChart `3.8.8`); TCP `8090` | Reproducible Zipf corpus, paired benchmarks, chaos runs, and 300-DPI PNG/LaTeX artifacts |
 
 All local and multi-host Compose profiles set `HZ_CP_MEMBER_COUNT=0` because coordination and
 Design B use AP data structures (`IMap` with synchronous backups) and do not depend on Hazelcast's
@@ -137,9 +138,10 @@ starting the cluster.
    Replace `N` with the local node number and run only that host's command.
 6. Confirm worker readiness directly at `http://<node-host>:<worker-port>/ready`, then confirm
    the gateway at `http://<node1-host>:7000/gateway/health`.
-7. Start the deterministic corpus fixture on a host reachable by crawler workers:
+7. Start the deterministic corpus fixture on `node1` (reachable by all crawler workers):
    `java -jar devops/automation/target/devops-automation.jar corpus-server --bind 0.0.0.0 --port 8090 --words-per-book 400 --vocab-size 2000`.
-   Configure worker `GUTENBERG_URL_TEMPLATE` as `http://<fixture-host>:8090/%d`.
+   Configure worker `GUTENBERG_URL_TEMPLATE` as `http://<fixture-host>:8090/%d` (see [`docs/benchmarks/workers.lab.json`](docs/benchmarks/workers.lab.json) for the 4-PC laboratory topology `10.22.146.67`, `.71`, `.72`, `.73`).
+8. When switching between **Design A** (`deploy/cluster/design-a/`) and **Design B** (`deploy/cluster/design-b/`) on the same laboratory hosts, stop the active stack (`docker compose down -v` on `node1`..`node4`) before launching the next design profile so ports `7080`–`7083`, `5701`, and `7000` bind cleanly and cluster state starts from a known baseline.
 
 ## Optional Webapp UI (`--profile ui`)
 
@@ -156,10 +158,7 @@ For multi-host `node1`, pass the same `--profile ui` flag alongside `--env-file 
 
 ## Reproducible verification and experiments
 
-All Java DevOps commands write raw evidence exclusively under the canonical git-ignored path
-`results/runs/<run_id>/`, and every subcommand accepts `--help` (or `-h`) to print its full option
-list. Multi-line examples below use POSIX `\` continuation; on Windows PowerShell, pass the
-arguments on a single line (or use PowerShell's backtick `` ` ``).
+All Java DevOps commands write raw evidence exclusively under `results/runs/<run_id>/`. Ad-hoc local runs under `results/runs/*` are ignored by Git by default, whereas the **8 official 4-PC laboratory campaign runs** and all generated report outputs under `report/generated/` are tracked directly in Git for complete auditability. Every subcommand accepts `--help` (or `-h`) to print its full option list. Multi-line examples below use POSIX `\` continuation; on Windows PowerShell, pass the arguments on a single line (or use PowerShell's backtick `` ` ``).
 
 ### (a) Local E2E smoke test and Maven integration profile
 
@@ -272,23 +271,30 @@ figures (300 DPI)** and **4 LaTeX tables** under `report/generated/`. To test th
 offline without touching `results/runs/`, pass `--mock-sample` (never present synthetic data as
 measured laboratory results).
 
-## Mapping run IDs to report artifacts
+## Mapping official `run_id`s to raw artifacts and report figures/tables
 
-| Artifact | Evidence used (`results/runs/<run_id>/`) | Report output (`report/generated/`) |
-|---|---|---|
-| Node × task | `worker-matrix.json` / `.csv` | `table_node_task_matrix.tex` |
-| Search scaling & concurrency curves | `benchmark.json`, `search-aggregated.csv` | `fig_scaling_throughput_latency.png` |
-| Index throughput & clean freshness | `benchmark.json`, `ingestion-indexing.csv`, `freshness.csv` | `fig_indexing_and_freshness.png`, `table_benchmark_comparison.tex` |
-| Fixed-batch incremental cost | `benchmark.json`, `incremental-indexing.csv` | `fig_incremental_indexing_cost.png`, `table_incremental_indexing.tex` |
-| Resource footprint by config | `benchmark.json`, `resources.csv`, `resources-*.csv` | `fig_resource_footprint.png` |
-| Search equivalence | `benchmark.json`, `expected_query_results.json` | Validated by `report --strict-pairing` |
-| Failure timeline | `chaos.json`, `chaos-traffic.csv`, `chaos-cluster-diagnostics.json` | `fig_chaos_timeline.png` |
-| Availability and integrity | `chaos.json`, `chaos-availability.csv`, `chaos-integrity.csv` | `table_chaos_integrity.tex` |
+All 8 official 4-PC laboratory runs executed on 9 December 2026 (`10.22.146.67`, `.71`, `.72`, `.73`) and the generated report assets in `report/generated/` are tracked in Git:
 
-## Technical report and demonstration
+| Official `run_id` | Design & Experiment | Tracked raw files in `results/runs/<run_id>/` | Generated outputs (`report/generated/`) & `report/main.tex` sections/tables |
+|---|---|---|---|
+| `20261209T125850Z-786141b2` | Design A (`4n`) — Node × task attribution & live `RoleManager` swap on `node2` | `worker-matrix.json`, `worker-matrix.csv`, `worker-matrix.md` | `table_node_task_matrix.tex` (`\ref{tab:node-task-matrix}`); Sections 3 & 5 attribution analysis |
+| `20261209T125923Z-2c9e36ac` | Design A (`4n`) — Consul + Nginx hot-toggle discovery lifecycle #1 (`worker-node3-a`) | `discovery-lifecycle.json`, `discovery-lifecycle.csv`, `discovery-lifecycle.md` | Section 5 discovery propagation metrics (`14 ms` deregistration, `2,027 ms` reregistration, `0` 5xx) |
+| `20261209T130338Z-279a6a83` | Design A (`4n`) — Consul + Nginx hot-toggle discovery lifecycle #2 (`worker-node3-a`) | `discovery-lifecycle.json`, `discovery-lifecycle.csv`, `discovery-lifecycle.md` | Section 5 discovery propagation metrics (`8 ms` deregistration, `2,032 ms` reregistration, `0` 5xx) |
+| `20261209T150614Z-8e70c860` | Design B (`4n`) — Consul + Nginx hot-toggle discovery lifecycle (`worker-node3-b`) | `discovery-lifecycle.json`, `discovery-lifecycle.csv`, `discovery-lifecycle.md` | Section 5 discovery propagation metrics (`33 ms` deregistration, `1,048 ms` reregistration, `0` 5xx) |
+| `lab-a-4n-v2` | Design A (`4n`) — Paired full benchmark (tiers `25,100,250`, incremental `+20`, freshness, search `c=1,8,16`, 4-host telemetry) | `benchmark.json`, `benchmark.md`, `expected_query_results.json`, `ingestion-indexing.csv`, `incremental-indexing.csv`, `freshness.csv`, `search-summary.csv`, `search-aggregated.csv`, `resources-node1..4.csv` *(note: `search-load.csv` excluded, see below)* | `table_benchmark_comparison.tex`, `table_incremental_indexing.tex`, `fig_scaling_throughput_latency.png`, `fig_indexing_and_freshness.png`, `fig_incremental_indexing_cost.png`, `fig_resource_footprint.png`; inline Tables `\ref{tab:search-latency-detail}` & `\ref{tab:resource-network-detail}` and strict pairing check |
+| `lab-b-4n-v2` | Design B (`4n`) — Paired full benchmark (tiers `25,100,250`, incremental `+20`, freshness, search `c=1,8,16`, 4-host telemetry) | `benchmark.json`, `benchmark.md`, `expected_query_results.json`, `ingestion-indexing.csv`, `incremental-indexing.csv`, `freshness.csv`, `search-summary.csv`, `search-aggregated.csv`, `search-load.csv`, `resources-node1..4.csv` | `table_benchmark_comparison.tex`, `table_incremental_indexing.tex`, `fig_scaling_throughput_latency.png`, `fig_indexing_and_freshness.png`, `fig_incremental_indexing_cost.png`, `fig_resource_footprint.png`; inline Tables `\ref{tab:search-latency-detail}` & `\ref{tab:resource-network-detail}` and strict pairing check |
+| `20261209T140743Z-d5130abe` | Design A (`4n`) — Live 1-node chaos failover (`node3` stopped under parallel search + ingest + index load) | `chaos.json`, `chaos.md`, `chaos-availability.csv`, `chaos-integrity.csv`, `chaos-traffic.csv`, `chaos-cluster-diagnostics.json`, `resources.csv` | `table_chaos_integrity.tex` (`\ref{tab:chaos-integrity}`), `fig_chaos_timeline.png` (`\ref{fig:chaos-timeline}`); Section 5 fault-tolerance analysis |
+| `20261209T142233Z-667d14c6` | Design B (`4n`) — Live 1-node chaos failover (`node3` stopped; 271-partition backup promotion & rebalance) | `chaos.json`, `chaos.md`, `chaos-availability.csv`, `chaos-integrity.csv`, `chaos-traffic.csv`, `chaos-cluster-diagnostics.json`, `resources.csv` | `table_chaos_integrity.tex` (`\ref{tab:chaos-integrity}`), `fig_chaos_timeline.png` (`\ref{fig:chaos-timeline}`); Section 5 fault-tolerance analysis |
 
-The six-section LaTeX report template is [`report/main.tex`](report/main.tex). Generate current
-figures and tables before compiling so `\input{}` and `\includegraphics{}` resolve.
+> **Git size note (`results/runs/lab-a-4n-v2/search-load.csv`):** Because Design A sustained up to `3,020.3 req/s` across the timed search load windows (`209,347` measured requests plus warm-up), its raw per-request trace `results/runs/lab-a-4n-v2/search-load.csv` is `20.65 MB` (`> 20 MB`). Inspection of [`RunLoader.java`](devops/automation/src/main/java/com/fourbytees/devops/automation/report/RunLoader.java) confirms that `report --strict-pairing` never reads `search-load.csv` (all per-repetition percentiles, `max_ms`, means, and 95 % confidence intervals are stored in `benchmark.json`, `search-summary.csv`, and `search-aggregated.csv`). That single file is therefore explicitly excluded in [`.gitignore`](.gitignore) so `git push` to GitHub remains fast and every tracked file stays well below 25 MB without losing full `report --strict-pairing` reproducibility.
 
-Demo video: [[Stage 3] Search Engine Project 4Bytees (ULPGC)](https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID) —
-replace the placeholder with the published video URL before submission.
+## Technical report and demonstration video
+
+The six-section LaTeX report is [`report/main.tex`](report/main.tex). Regenerate or verify all figures and tables with `java -jar devops/automation/target/devops-automation.jar report --strict-pairing` before compiling `report/main.tex` so every `\input{generated/...}` and `\includegraphics{generated/...}` resolves directly from `report/generated/`.
+
+### Demonstration video
+
+- **Title:** `[Stage 3] Search Engine Project 4bytees (ULPGC)`
+- **YouTube URL:** [`[Stage 3] Search Engine Project 4bytees (ULPGC)`](REPLACE_WITH_YOUTUBE_URL)
+
+*(Replace `REPLACE_WITH_YOUTUBE_URL` above and in [`report/main.tex`](report/main.tex) — along with the `[VIDEO MM:SS]` timestamp markers — with the published unlisted/public YouTube URL before final submission.)*

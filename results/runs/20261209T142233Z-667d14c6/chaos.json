@@ -1,0 +1,5469 @@
+{
+  "run_id": "20261209T142233Z-667d14c6",
+  "design": "design-b",
+  "scaling_configuration": "4n",
+  "environment": {
+    "captured_at_utc": "2026-12-09T14:23:43.788852300Z",
+    "os_name": "Windows 11",
+    "os_version": "10.0",
+    "os_arch": "amd64",
+    "cpu_cores": 8,
+    "total_ram_mb": 16256,
+    "java_version": "26",
+    "java_vendor": "Oracle Corporation",
+    "git_commit": "unknown"
+  },
+  "containers": [
+    "design-b-worker-1"
+  ],
+  "stopped_nodes": 1,
+  "declared_tolerance_nodes": 1,
+  "limit_test": false,
+  "unavailable_duration_seconds": 25.264,
+  "recovery_duration_seconds": 25.285,
+  "availability": [
+    {
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "stopped_nodes": 1,
+      "declared_tolerance_nodes": 1,
+      "limit_test": false,
+      "phase": "warmup",
+      "search_samples": 29,
+      "http_200": 29,
+      "http_5xx_or_timeout": 0,
+      "other_status": 0,
+      "ingest_errors": 0,
+      "index_errors": 0,
+      "mean_latency_ms": 13.737,
+      "p95_latency_ms": 24.211,
+      "max_latency_ms": 25.06,
+      "unavailable_duration_seconds": 25.264,
+      "recovery_duration_seconds": 25.285
+    },
+    {
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "stopped_nodes": 1,
+      "declared_tolerance_nodes": 1,
+      "limit_test": false,
+      "phase": "unavailable_window",
+      "search_samples": 8,
+      "http_200": 8,
+      "http_5xx_or_timeout": 0,
+      "other_status": 0,
+      "ingest_errors": 0,
+      "index_errors": 0,
+      "mean_latency_ms": 8.934,
+      "p95_latency_ms": 16.203,
+      "max_latency_ms": 16.203,
+      "unavailable_duration_seconds": 25.264,
+      "recovery_duration_seconds": 25.285
+    },
+    {
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "stopped_nodes": 1,
+      "declared_tolerance_nodes": 1,
+      "limit_test": false,
+      "phase": "recovery",
+      "search_samples": 72,
+      "http_200": 72,
+      "http_5xx_or_timeout": 0,
+      "other_status": 0,
+      "ingest_errors": 0,
+      "index_errors": 0,
+      "mean_latency_ms": 11.142,
+      "p95_latency_ms": 16.846,
+      "max_latency_ms": 31.166,
+      "unavailable_duration_seconds": 25.264,
+      "recovery_duration_seconds": 25.285
+    }
+  ],
+  "integrity": [
+    {
+      "book_id": 200000,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200001,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200002,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200003,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200004,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200005,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200006,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200007,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200008,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200009,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200010,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200011,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200012,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200013,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    },
+    {
+      "book_id": 200014,
+      "ingested": false,
+      "published": false,
+      "indexed": false,
+      "found_after_recovery": false,
+      "in_flight_or_pending": false,
+      "confirmed_lost": false,
+      "duplicate_result_ids": false,
+      "http_status": 200,
+      "ingest_status": "failed"
+    }
+  ],
+  "observations": [
+    {
+      "timestamp": "2026-12-09T14:22:42.218691Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 25.06,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:42.224930600Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200000,
+      "http_status": 202,
+      "latency_ms": 31.252,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:42.259640900Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.802,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:42.301086900Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 40.934,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:42.486986200Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200001,
+      "http_status": 202,
+      "latency_ms": 12.004,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:42.562321Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.157,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:42.602534300Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.802,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:42.659330600Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 56.799,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:42.749920600Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200002,
+      "http_status": 202,
+      "latency_ms": 12.357,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:42.924856300Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 14.763,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:42.967991Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 42.991,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:43.007331100Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200003,
+      "http_status": 202,
+      "latency_ms": 7.169,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:43.016073Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 47.651,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:43.272760700Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200004,
+      "http_status": 202,
+      "latency_ms": 14.198,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:43.275993600Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.015,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:43.331543400Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 54.874,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:43.384028300Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 52.211,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:43.530181200Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200005,
+      "http_status": 202,
+      "latency_ms": 6.843,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:43.648015600Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 13.701,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:43.685148500Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 36.486,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:43.741001700Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 56.116,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:43.791325300Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200006,
+      "http_status": 202,
+      "latency_ms": 10.279,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.005054700Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.548,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.049436600Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 44.296,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.051146300Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200007,
+      "http_status": 202,
+      "latency_ms": 8.936,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.097809300Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 47.747,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.309673400Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200008,
+      "http_status": 202,
+      "latency_ms": 6.965,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.363002400Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 13.846,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.411925100Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 48.553,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.455630Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.635,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.580219600Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200009,
+      "http_status": 202,
+      "latency_ms": 19.418,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.716060900Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 9.259,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.764646300Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 48.085,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.808461500Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.919,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:44.841734400Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200010,
+      "http_status": 202,
+      "latency_ms": 11.421,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.074137900Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 15.192,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.102085300Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200011,
+      "http_status": 202,
+      "latency_ms": 8.787,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.110888100Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 36.49,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.150528300Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.494,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.362947200Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200012,
+      "http_status": 202,
+      "latency_ms": 10.435,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.410922800Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 9.917,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.446824800Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 35.712,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.485348800Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 38.292,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.622024500Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200013,
+      "http_status": 202,
+      "latency_ms": 8.791,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.753302200Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 17.469,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.796079500Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 42.785,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.840947800Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 44.476,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.880219Z",
+      "phase": "warmup",
+      "operation": "ingest",
+      "book_id": 200014,
+      "http_status": 202,
+      "latency_ms": 7.103,
+      "worker_id": "worker-node1-b",
+      "node_host": "10.22.146.67",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:46.102339400Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.181,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:46.142700800Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.947,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:46.189915100Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 47.125,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:46.453482900Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 13.046,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:46.489593600Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 36.161,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:46.535619300Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 45.556,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:46.800843600Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 15.14,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:46.839075100Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 37.593,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:46.877776800Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 38.686,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:47.139614200Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.67,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:47.178669200Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.242,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:47.223033500Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.36,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:47.485755Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.823,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:47.528033100Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 41.931,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:47.569223800Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 41.617,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:47.832795100Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.54,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:47.871840400Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.221,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:47.914727300Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 42.097,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:48.175788300Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.604,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:48.210622Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 34.912,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:48.259313500Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 48.308,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:48.524199600Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 13.782,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:48.577601100Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 53.41,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:48.615998100Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 37.741,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:48.878097800Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.071,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:48.920509200Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 41.884,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:48.979228300Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 59.321,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:49.242641300Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.936,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:49.277151700Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 34.365,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:49.326350700Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 49.117,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:49.590720500Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 13.432,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:49.633928800Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.02,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:49.682132100Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 48.329,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:49.952800900Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 18.458,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:50.001896500Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 48.895,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:50.047021300Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 45.274,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:50.311412300Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 13.292,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:50.355247800Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.557,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:50.394544700Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.698,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:50.661587Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 15.673,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:50.701793400Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.648,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:50.748817800Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.84,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:51.009686Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.541,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:51.051777700Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 41.544,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:51.097979400Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.28,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:51.358770500Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.862,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:51.402191600Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.055,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:51.455322600Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 52.898,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:51.721440300Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 15.174,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:51.761150400Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.642,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:51.812472Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 51.602,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:52.088093200Z",
+      "phase": "warmup",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 24.211,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:52.126409800Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 38.239,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:52.168786400Z",
+      "phase": "warmup",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 42.312,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:52.436465300Z",
+      "phase": "unavailable_window",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 16.203,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:52.460196300Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 23.742,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:22:52.469783800Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 503,
+      "latency_ms": 9.012,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:52.727284700Z",
+      "phase": "unavailable_window",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.194,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:52.733863Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 6.552,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:22:53.041699800Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 503,
+      "latency_ms": 307.728,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:53.299377100Z",
+      "phase": "unavailable_window",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.542,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:55.451102800Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 2150.908,
+      "worker_id": "",
+      "node_host": "",
+      "error": "ConnectException: Connection refused: getsockopt"
+    },
+    {
+      "timestamp": "2026-12-09T14:22:55.491148800Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 40.058,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:55.749599100Z",
+      "phase": "unavailable_window",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.297,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:59.827126900Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 4077.308,
+      "worker_id": "",
+      "node_host": "",
+      "error": "ConnectException: Connection refused: getsockopt"
+    },
+    {
+      "timestamp": "2026-12-09T14:22:59.878538700Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 51.378,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:00.136742700Z",
+      "phase": "unavailable_window",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.336,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:04.228872700Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 4092.046,
+      "worker_id": "",
+      "node_host": "",
+      "error": "ConnectException: Connection refused: getsockopt"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:04.276810900Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 47.74,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:04.536045500Z",
+      "phase": "unavailable_window",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 8.101,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:08.621378800Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 4085.178,
+      "worker_id": "",
+      "node_host": "",
+      "error": "ConnectException: Connection refused: getsockopt"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:08.661008300Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.514,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:08.919157400Z",
+      "phase": "unavailable_window",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 8.095,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:12.998336600Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 4078.875,
+      "worker_id": "",
+      "node_host": "",
+      "error": "ConnectException: Connection refused: getsockopt"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:13.035877Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 37.388,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:13.295514400Z",
+      "phase": "unavailable_window",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 9.706,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:17.377605100Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 4081.108,
+      "worker_id": "",
+      "node_host": "",
+      "error": "ConnectException: Connection refused: getsockopt"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:17.418541600Z",
+      "phase": "unavailable_window",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 41.247,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:17.678623400Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 8.848,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:18.190510100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 511.489,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:18.231120400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 40.476,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:18.491137900Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.904,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:18.499059700Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 7.989,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:18.539283200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 40.305,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:18.797535700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.949,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:18.806445900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 9.311,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:18.851249900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 44.166,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:19.111425Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 8.685,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:19.120465600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 8.084,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:19.170746Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 50.19,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:19.429285400Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 8.212,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:19.436635800Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 7.168,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:19.475582600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.931,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:19.736263600Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 8.098,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:19.743748400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 7.098,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:19.782852Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.199,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.040359700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.264,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.050273Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 9.806,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.093273400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 42.708,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.353107400Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 8.176,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.363044100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 9.667,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.404909500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 41.302,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.663134200Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 8.293,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.670116300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 6.903,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.714588700Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 44.271,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.973549200Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 9.244,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.982161500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 7.897,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:21.021732500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.677,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:21.280476600Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 8.173,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:21.286496900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 6.121,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:21.323492200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 36.822,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:21.581575700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.087,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:21.587803900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 6.265,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:21.626352400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 37.97,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:21.884325Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.584,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:21.891380900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 6.982,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:21.940353Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 48.937,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:22.197452900Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 6.244,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:22.204990100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 7.345,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:22.244222200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.278,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:22.501595Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.09,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:22.513664600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 11.693,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:22.551519900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 37.959,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:22.809407500Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.145,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:22.816907600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 7.112,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:22.872663700Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 55.877,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:23.131027700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.787,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:23.141172500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 10.319,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:23.179342100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 38.004,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:23.438130600Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.796,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:23.445077500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 7.082,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:23.485714600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 40.253,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:23.744522Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.792,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:23.752621500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 7.248,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:23.796463800Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.909,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.056217300Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 8.872,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.067154Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 10.477,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.116170400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 49.084,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.375943400Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 9.55,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.384156900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 7.266,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.419301300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 503,
+      "latency_ms": 35.112,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.678334100Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 7.954,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.691644500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 12.868,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.702535100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 503,
+      "latency_ms": 10.645,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.970649800Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 17.462,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.984726700Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 14.759,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.999765Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 503,
+      "latency_ms": 13.686,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:25.261161500Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.215,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:25.272558800Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": null,
+      "latency_ms": 11.186,
+      "worker_id": "",
+      "node_host": "",
+      "error": "IOException: HTTP/1.1 header parser received no bytes"
+    },
+    {
+      "timestamp": "2026-12-09T14:23:25.280076900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 503,
+      "latency_ms": 7.183,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:25.542094200Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.552,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:25.701315700Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 159.542,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:25.760711Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 59.148,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:26.027867Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 16.846,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:26.096857600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 68.444,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:26.158603Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 61.873,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:26.424412900Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 14.909,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:26.482173Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 58.113,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:26.534255800Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 51.606,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:26.796070500Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.175,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:26.842249900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.585,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:26.899483Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 56.275,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:27.161570500Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.743,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:27.207962Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.155,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:27.268305500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 60.164,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:27.528477400Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.187,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:27.575893100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 47.104,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:27.646281200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 70.293,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:27.906617Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.104,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:27.960397800Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 53.424,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:28.043382800Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 82.847,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:28.323259Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 29.18,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:28.375534Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 51.632,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:28.426491200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 50.923,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:28.688661700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.415,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:28.728359400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.744,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:28.771041700Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 42.799,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:29.034514200Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.637,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:29.077118300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 42.428,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:29.130520500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 53.412,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:29.393118800Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.859,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:29.434188Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 41.27,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:29.483584800Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 48.88,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:29.745233600Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.207,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:29.796263400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 50.701,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:29.841243Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 45.12,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:30.105471600Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 13.101,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:30.149851Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 44.531,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:30.199233600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 49.155,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:30.459649200Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 9.933,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:30.500586100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 41.086,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:30.548484100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 47.578,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:30.811662800Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.598,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:30.850953400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.071,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:30.896282300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 44.947,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:31.157999300Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.19,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:31.198193100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 40.114,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:31.242578500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 44.181,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:31.507508700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 14.336,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:31.550699Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.623,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:31.597056400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.036,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:31.860116400Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.797,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:31.897577900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 37.536,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:31.948842300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 51.072,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:32.210683800Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.128,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:32.253546300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 42.985,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:32.296830400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.09,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:32.578403200Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 31.166,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:32.635681500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 57.142,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:32.677935200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 42.17,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:32.943807600Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 15.058,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:32.988152Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 44.448,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:33.038185100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 50.108,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:33.299074500Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 9.657,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:33.340996400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 42.147,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:33.395375900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 53.851,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:33.658437Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.124,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:33.708028900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 49.591,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:33.756818900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 48.405,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:34.017137800Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 9.868,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:34.066229700Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 49.458,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:34.123180600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 56.436,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:34.385112700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.186,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:34.420677600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 35.058,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:34.466494900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 45.804,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:34.728326700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.058,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:34.766984200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 38.186,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:34.813827Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.781,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:35.076826700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.51,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:35.118231100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 41.594,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:35.171972700Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 52.932,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:35.434031900Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.798,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:35.473524Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.426,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:35.510641700Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 37.109,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:35.773526100Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.127,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:35.816791900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.524,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:35.862474800Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 45.423,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:36.122040100Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 8.753,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:36.161647300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.34,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:36.209628600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 47.988,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:36.473034400Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.783,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:36.511563300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 38.919,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:36.553448500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 41.385,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:36.815382200Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.619,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:36.854550Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 39.567,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:36.901786200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.777,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:37.163586800Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.039,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:37.198973500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 35.384,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:37.253836700Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 54.713,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:37.514069300Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 9.189,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:37.622545800Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 107.902,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:37.673661100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 51.429,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:37.937930400Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.125,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:37.985756100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 49.094,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:38.033930600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.987,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:38.294695500Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 9.685,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:38.333906200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 38.902,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:38.382727600Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 48.582,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:38.642790Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.041,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:38.677723300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 34.47,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:38.720569300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.13,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:38.982524900Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.557,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:39.019215200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 36.821,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:39.075463500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 56.104,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:39.337393300Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 11.624,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:39.382499300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 45.294,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:39.429704400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.952,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:39.690796900Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.6,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:39.726721Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 36.206,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:39.772494900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 45.076,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:40.035511400Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.497,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:40.080885500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 44.954,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:40.127123500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.264,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:40.388465700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.455,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:40.425997500Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 37.571,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:40.472422900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.007,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:40.734050Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 10.707,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:40.776834300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 42.682,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:40.819674900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.043,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:41.082806100Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.146,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:41.125263900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 43.116,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:41.170193200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 44.311,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:41.434544700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 13.223,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:41.484807300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 49.871,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:41.531740100Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 47.114,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:41.794490700Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 12.635,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:41.846931400Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 52.075,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:41.909571300Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 62.637,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:42.177063500Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 15.864,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:42.245499200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 67.932,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:42.292340900Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 46.663,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:42.555772400Z",
+      "phase": "recovery",
+      "operation": "search",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 13.776,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:42.604307800Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 48.044,
+      "worker_id": "worker-node3-b",
+      "node_host": "10.22.146.72",
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:42.656431200Z",
+      "phase": "recovery",
+      "operation": "readiness",
+      "book_id": null,
+      "http_status": 200,
+      "latency_ms": 52.441,
+      "worker_id": "worker-node4-b",
+      "node_host": "10.22.146.73",
+      "error": ""
+    }
+  ],
+  "cluster_diagnostics": {
+    "before": {
+      "captured_at": "2026-12-09T14:22:41.585574100Z",
+      "nodes": [
+        {
+          "url": "http://10.22.146.67:7080",
+          "http_status": 200,
+          "body": {
+            "indexBackend": "hazelcast",
+            "members": [
+              {
+                "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+                "address": "[10.22.146.67]:5701",
+                "local": true,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+                "address": "[10.22.146.73]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+                "address": "[10.22.146.71]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "5ee9ebf5-d510-4588-a872-b1d5611e58c5",
+                "address": "[10.22.146.72]:5701",
+                "local": false,
+                "partition_count": 67.0,
+                "backup_count": 67.0
+              }
+            ],
+            "partition_count": 271.0,
+            "backup_count": 271.0,
+            "configured_backup_count": 1.0,
+            "cp_member_count": 0.0,
+            "configured_cp_member_count": 0.0,
+            "clusterName": "stage3-design-b",
+            "worker_id": "worker-node1-b",
+            "node_host": "10.22.146.67",
+            "roles": [
+              "crawl",
+              "index"
+            ],
+            "role_status": {
+              "crawl": {
+                "running": true,
+                "backlog": 0.0,
+                "failed": 0.0,
+                "processed": 0.0,
+                "threads": 2.0
+              },
+              "index": {
+                "running": true,
+                "jmsConsumers": 2.0,
+                "brokerReachable": true
+              },
+              "search": {
+                "running": false,
+                "requestsServed": 0.0
+              }
+            },
+            "crawl_queue": {
+              "PENDING": 0.0,
+              "CLAIMED": 0.0,
+              "DONE": 0.0,
+              "FAILED": 0.0
+            }
+          },
+          "error": ""
+        },
+        {
+          "url": "http://10.22.146.71:7081",
+          "http_status": 200,
+          "body": {
+            "indexBackend": "hazelcast",
+            "members": [
+              {
+                "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+                "address": "[10.22.146.67]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+                "address": "[10.22.146.73]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+                "address": "[10.22.146.71]:5701",
+                "local": true,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "5ee9ebf5-d510-4588-a872-b1d5611e58c5",
+                "address": "[10.22.146.72]:5701",
+                "local": false,
+                "partition_count": 67.0,
+                "backup_count": 67.0
+              }
+            ],
+            "partition_count": 271.0,
+            "backup_count": 271.0,
+            "configured_backup_count": 1.0,
+            "cp_member_count": 0.0,
+            "configured_cp_member_count": 0.0,
+            "clusterName": "stage3-design-b",
+            "worker_id": "worker-node2-b",
+            "node_host": "10.22.146.71",
+            "roles": [
+              "crawl",
+              "index"
+            ],
+            "role_status": {
+              "crawl": {
+                "running": true,
+                "threads": 2.0,
+                "processed": 0.0,
+                "failed": 0.0,
+                "backlog": 0.0
+              },
+              "index": {
+                "brokerReachable": true,
+                "jmsConsumers": 2.0,
+                "running": true
+              },
+              "search": {
+                "running": false,
+                "requestsServed": 0.0
+              }
+            },
+            "crawl_queue": {
+              "PENDING": 0.0,
+              "CLAIMED": 0.0,
+              "DONE": 0.0,
+              "FAILED": 0.0
+            }
+          },
+          "error": ""
+        },
+        {
+          "url": "http://10.22.146.72:7082",
+          "http_status": 200,
+          "body": {
+            "indexBackend": "hazelcast",
+            "members": [
+              {
+                "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+                "address": "[10.22.146.67]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+                "address": "[10.22.146.73]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+                "address": "[10.22.146.71]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "5ee9ebf5-d510-4588-a872-b1d5611e58c5",
+                "address": "[10.22.146.72]:5701",
+                "local": true,
+                "partition_count": 67.0,
+                "backup_count": 67.0
+              }
+            ],
+            "partition_count": 271.0,
+            "backup_count": 271.0,
+            "configured_backup_count": 1.0,
+            "cp_member_count": 0.0,
+            "configured_cp_member_count": 0.0,
+            "clusterName": "stage3-design-b",
+            "worker_id": "worker-node3-b",
+            "node_host": "10.22.146.72",
+            "roles": [
+              "search"
+            ],
+            "role_status": {
+              "crawl": {
+                "processed": 0.0,
+                "threads": 2.0,
+                "running": false,
+                "backlog": 0.0,
+                "failed": 0.0
+              },
+              "index": {
+                "brokerReachable": true,
+                "running": false,
+                "jmsConsumers": 2.0
+              },
+              "search": {
+                "running": true,
+                "requestsServed": 2.0
+              }
+            },
+            "crawl_queue": {
+              "PENDING": 0.0,
+              "CLAIMED": 0.0,
+              "DONE": 0.0,
+              "FAILED": 0.0
+            }
+          },
+          "error": ""
+        },
+        {
+          "url": "http://10.22.146.73:7083",
+          "http_status": 200,
+          "body": {
+            "indexBackend": "hazelcast",
+            "members": [
+              {
+                "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+                "address": "[10.22.146.67]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+                "address": "[10.22.146.73]:5701",
+                "local": true,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+                "address": "[10.22.146.71]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "5ee9ebf5-d510-4588-a872-b1d5611e58c5",
+                "address": "[10.22.146.72]:5701",
+                "local": false,
+                "partition_count": 67.0,
+                "backup_count": 67.0
+              }
+            ],
+            "partition_count": 271.0,
+            "backup_count": 271.0,
+            "configured_backup_count": 1.0,
+            "cp_member_count": 0.0,
+            "configured_cp_member_count": 0.0,
+            "clusterName": "stage3-design-b",
+            "worker_id": "worker-node4-b",
+            "node_host": "10.22.146.73",
+            "roles": [
+              "search"
+            ],
+            "role_status": {
+              "crawl": {
+                "processed": 0.0,
+                "failed": 0.0,
+                "backlog": 0.0,
+                "running": false,
+                "threads": 2.0
+              },
+              "index": {
+                "jmsConsumers": 2.0,
+                "running": false,
+                "brokerReachable": true
+              },
+              "search": {
+                "running": true,
+                "requestsServed": 0.0
+              }
+            },
+            "crawl_queue": {
+              "PENDING": 0.0,
+              "CLAIMED": 0.0,
+              "DONE": 0.0,
+              "FAILED": 0.0
+            }
+          },
+          "error": ""
+        }
+      ]
+    },
+    "during": {
+      "captured_at": "2026-12-09T14:22:53.407417300Z",
+      "nodes": [
+        {
+          "url": "http://10.22.146.67:7080",
+          "http_status": 200,
+          "body": {
+            "indexBackend": "hazelcast",
+            "members": [
+              {
+                "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+                "address": "[10.22.146.67]:5701",
+                "local": true,
+                "partition_count": 90.0,
+                "backup_count": 91.0
+              },
+              {
+                "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+                "address": "[10.22.146.73]:5701",
+                "local": false,
+                "partition_count": 91.0,
+                "backup_count": 90.0
+              },
+              {
+                "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+                "address": "[10.22.146.71]:5701",
+                "local": false,
+                "partition_count": 90.0,
+                "backup_count": 90.0
+              }
+            ],
+            "partition_count": 271.0,
+            "backup_count": 271.0,
+            "configured_backup_count": 1.0,
+            "cp_member_count": 0.0,
+            "configured_cp_member_count": 0.0,
+            "clusterName": "stage3-design-b",
+            "worker_id": "worker-node1-b",
+            "node_host": "10.22.146.67",
+            "roles": [
+              "crawl",
+              "index"
+            ],
+            "role_status": {
+              "crawl": {
+                "running": true,
+                "backlog": 0.0,
+                "failed": 6.0,
+                "processed": 0.0,
+                "threads": 2.0
+              },
+              "index": {
+                "running": true,
+                "jmsConsumers": 2.0,
+                "brokerReachable": true
+              },
+              "search": {
+                "running": false,
+                "requestsServed": 0.0
+              }
+            },
+            "crawl_queue": {
+              "PENDING": 0.0,
+              "CLAIMED": 0.0,
+              "DONE": 0.0,
+              "FAILED": 15.0
+            }
+          },
+          "error": ""
+        },
+        {
+          "url": "http://10.22.146.71:7081",
+          "http_status": 200,
+          "body": {
+            "indexBackend": "hazelcast",
+            "members": [
+              {
+                "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+                "address": "[10.22.146.67]:5701",
+                "local": false,
+                "partition_count": 90.0,
+                "backup_count": 91.0
+              },
+              {
+                "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+                "address": "[10.22.146.73]:5701",
+                "local": false,
+                "partition_count": 91.0,
+                "backup_count": 90.0
+              },
+              {
+                "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+                "address": "[10.22.146.71]:5701",
+                "local": true,
+                "partition_count": 90.0,
+                "backup_count": 90.0
+              }
+            ],
+            "partition_count": 271.0,
+            "backup_count": 271.0,
+            "configured_backup_count": 1.0,
+            "cp_member_count": 0.0,
+            "configured_cp_member_count": 0.0,
+            "clusterName": "stage3-design-b",
+            "worker_id": "worker-node2-b",
+            "node_host": "10.22.146.71",
+            "roles": [
+              "crawl",
+              "index"
+            ],
+            "role_status": {
+              "crawl": {
+                "running": true,
+                "threads": 2.0,
+                "processed": 0.0,
+                "failed": 9.0,
+                "backlog": 0.0
+              },
+              "index": {
+                "brokerReachable": true,
+                "jmsConsumers": 2.0,
+                "running": true
+              },
+              "search": {
+                "running": false,
+                "requestsServed": 0.0
+              }
+            },
+            "crawl_queue": {
+              "PENDING": 0.0,
+              "CLAIMED": 0.0,
+              "DONE": 0.0,
+              "FAILED": 15.0
+            }
+          },
+          "error": ""
+        },
+        {
+          "url": "http://10.22.146.72:7082",
+          "http_status": null,
+          "body": null,
+          "error": "HttpTimeoutException: HTTP response body exceeded 4000 ms"
+        },
+        {
+          "url": "http://10.22.146.73:7083",
+          "http_status": 200,
+          "body": {
+            "indexBackend": "hazelcast",
+            "members": [
+              {
+                "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+                "address": "[10.22.146.67]:5701",
+                "local": false,
+                "partition_count": 90.0,
+                "backup_count": 91.0
+              },
+              {
+                "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+                "address": "[10.22.146.73]:5701",
+                "local": true,
+                "partition_count": 91.0,
+                "backup_count": 90.0
+              },
+              {
+                "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+                "address": "[10.22.146.71]:5701",
+                "local": false,
+                "partition_count": 90.0,
+                "backup_count": 90.0
+              }
+            ],
+            "partition_count": 271.0,
+            "backup_count": 271.0,
+            "configured_backup_count": 1.0,
+            "cp_member_count": 0.0,
+            "configured_cp_member_count": 0.0,
+            "clusterName": "stage3-design-b",
+            "worker_id": "worker-node4-b",
+            "node_host": "10.22.146.73",
+            "roles": [
+              "search"
+            ],
+            "role_status": {
+              "crawl": {
+                "processed": 0.0,
+                "failed": 0.0,
+                "backlog": 0.0,
+                "running": false,
+                "threads": 2.0
+              },
+              "index": {
+                "jmsConsumers": 2.0,
+                "running": false,
+                "brokerReachable": true
+              },
+              "search": {
+                "running": true,
+                "requestsServed": 19.0
+              }
+            },
+            "crawl_queue": {
+              "PENDING": 0.0,
+              "CLAIMED": 0.0,
+              "DONE": 0.0,
+              "FAILED": 15.0
+            }
+          },
+          "error": ""
+        }
+      ]
+    },
+    "after": {
+      "captured_at": "2026-12-09T14:23:42.988433600Z",
+      "nodes": [
+        {
+          "url": "http://10.22.146.67:7080",
+          "http_status": 200,
+          "body": {
+            "indexBackend": "hazelcast",
+            "members": [
+              {
+                "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+                "address": "[10.22.146.67]:5701",
+                "local": true,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+                "address": "[10.22.146.73]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+                "address": "[10.22.146.71]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "486cad0c-06fa-48f7-8cf6-19b092e95f59",
+                "address": "[10.22.146.72]:5701",
+                "local": false,
+                "partition_count": 67.0,
+                "backup_count": 67.0
+              }
+            ],
+            "partition_count": 271.0,
+            "backup_count": 271.0,
+            "configured_backup_count": 1.0,
+            "cp_member_count": 0.0,
+            "configured_cp_member_count": 0.0,
+            "clusterName": "stage3-design-b",
+            "worker_id": "worker-node1-b",
+            "node_host": "10.22.146.67",
+            "roles": [
+              "crawl",
+              "index"
+            ],
+            "role_status": {
+              "crawl": {
+                "running": true,
+                "backlog": 0.0,
+                "failed": 6.0,
+                "processed": 0.0,
+                "threads": 2.0
+              },
+              "index": {
+                "running": true,
+                "jmsConsumers": 2.0,
+                "brokerReachable": true
+              },
+              "search": {
+                "running": false,
+                "requestsServed": 0.0
+              }
+            },
+            "crawl_queue": {
+              "PENDING": 0.0,
+              "CLAIMED": 0.0,
+              "DONE": 0.0,
+              "FAILED": 15.0
+            }
+          },
+          "error": ""
+        },
+        {
+          "url": "http://10.22.146.71:7081",
+          "http_status": 200,
+          "body": {
+            "indexBackend": "hazelcast",
+            "members": [
+              {
+                "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+                "address": "[10.22.146.67]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+                "address": "[10.22.146.73]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+                "address": "[10.22.146.71]:5701",
+                "local": true,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "486cad0c-06fa-48f7-8cf6-19b092e95f59",
+                "address": "[10.22.146.72]:5701",
+                "local": false,
+                "partition_count": 67.0,
+                "backup_count": 67.0
+              }
+            ],
+            "partition_count": 271.0,
+            "backup_count": 271.0,
+            "configured_backup_count": 1.0,
+            "cp_member_count": 0.0,
+            "configured_cp_member_count": 0.0,
+            "clusterName": "stage3-design-b",
+            "worker_id": "worker-node2-b",
+            "node_host": "10.22.146.71",
+            "roles": [
+              "crawl",
+              "index"
+            ],
+            "role_status": {
+              "crawl": {
+                "running": true,
+                "threads": 2.0,
+                "processed": 0.0,
+                "failed": 9.0,
+                "backlog": 0.0
+              },
+              "index": {
+                "brokerReachable": true,
+                "jmsConsumers": 2.0,
+                "running": true
+              },
+              "search": {
+                "running": false,
+                "requestsServed": 0.0
+              }
+            },
+            "crawl_queue": {
+              "PENDING": 0.0,
+              "CLAIMED": 0.0,
+              "DONE": 0.0,
+              "FAILED": 15.0
+            }
+          },
+          "error": ""
+        },
+        {
+          "url": "http://10.22.146.72:7082",
+          "http_status": 200,
+          "body": {
+            "indexBackend": "hazelcast",
+            "members": [
+              {
+                "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+                "address": "[10.22.146.67]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+                "address": "[10.22.146.73]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+                "address": "[10.22.146.71]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "486cad0c-06fa-48f7-8cf6-19b092e95f59",
+                "address": "[10.22.146.72]:5701",
+                "local": true,
+                "partition_count": 67.0,
+                "backup_count": 67.0
+              }
+            ],
+            "partition_count": 271.0,
+            "backup_count": 271.0,
+            "configured_backup_count": 1.0,
+            "cp_member_count": 0.0,
+            "configured_cp_member_count": 0.0,
+            "clusterName": "stage3-design-b",
+            "worker_id": "worker-node3-b",
+            "node_host": "10.22.146.72",
+            "roles": [
+              "search"
+            ],
+            "role_status": {
+              "crawl": {
+                "threads": 2.0,
+                "running": false,
+                "backlog": 0.0,
+                "failed": 0.0,
+                "processed": 0.0
+              },
+              "index": {
+                "running": false,
+                "jmsConsumers": 2.0,
+                "brokerReachable": true
+              },
+              "search": {
+                "running": true,
+                "requestsServed": 24.0
+              }
+            },
+            "crawl_queue": {
+              "PENDING": 0.0,
+              "CLAIMED": 0.0,
+              "DONE": 0.0,
+              "FAILED": 15.0
+            }
+          },
+          "error": ""
+        },
+        {
+          "url": "http://10.22.146.73:7083",
+          "http_status": 200,
+          "body": {
+            "indexBackend": "hazelcast",
+            "members": [
+              {
+                "uuid": "637e74bc-e7d0-48b5-b223-5ad6082696da",
+                "address": "[10.22.146.67]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "7d01ce42-c731-47b7-a78f-cf3617e512ec",
+                "address": "[10.22.146.73]:5701",
+                "local": true,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "aa5452fa-19f3-4f3f-9f52-2fce42ea84d9",
+                "address": "[10.22.146.71]:5701",
+                "local": false,
+                "partition_count": 68.0,
+                "backup_count": 68.0
+              },
+              {
+                "uuid": "486cad0c-06fa-48f7-8cf6-19b092e95f59",
+                "address": "[10.22.146.72]:5701",
+                "local": false,
+                "partition_count": 67.0,
+                "backup_count": 67.0
+              }
+            ],
+            "partition_count": 271.0,
+            "backup_count": 271.0,
+            "configured_backup_count": 1.0,
+            "cp_member_count": 0.0,
+            "configured_cp_member_count": 0.0,
+            "clusterName": "stage3-design-b",
+            "worker_id": "worker-node4-b",
+            "node_host": "10.22.146.73",
+            "roles": [
+              "search"
+            ],
+            "role_status": {
+              "crawl": {
+                "processed": 0.0,
+                "failed": 0.0,
+                "backlog": 0.0,
+                "running": false,
+                "threads": 2.0
+              },
+              "index": {
+                "jmsConsumers": 2.0,
+                "running": false,
+                "brokerReachable": true
+              },
+              "search": {
+                "running": true,
+                "requestsServed": 71.0
+              }
+            },
+            "crawl_queue": {
+              "PENDING": 0.0,
+              "CLAIMED": 0.0,
+              "DONE": 0.0,
+              "FAILED": 15.0
+            }
+          },
+          "error": ""
+        }
+      ]
+    }
+  },
+  "resource_samples": [
+    {
+      "timestamp": "2026-12-09T14:22:43.102787600Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "warmup",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 28.62,
+      "mem_working_set_mib": 336.6,
+      "net_in_bytes": 1.49E8,
+      "net_out_bytes": 1.54E8,
+      "block_read_bytes": 1450000.0,
+      "block_write_bytes": 557000.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:45.155783300Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "warmup",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 23.65,
+      "mem_working_set_mib": 337.0,
+      "net_in_bytes": 1.52E8,
+      "net_out_bytes": 1.57E8,
+      "block_read_bytes": 1560000.0,
+      "block_write_bytes": 573000.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:47.221275Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "warmup",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 21.45,
+      "mem_working_set_mib": 336.9,
+      "net_in_bytes": 1.55E8,
+      "net_out_bytes": 1.6E8,
+      "block_read_bytes": 1560000.0,
+      "block_write_bytes": 573000.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:49.287143200Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "warmup",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 19.87,
+      "mem_working_set_mib": 337.4,
+      "net_in_bytes": 1.57E8,
+      "net_out_bytes": 1.62E8,
+      "block_read_bytes": 1560000.0,
+      "block_write_bytes": 573000.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:52.384394Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "warmup",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 25.13,
+      "mem_working_set_mib": 336.8,
+      "net_in_bytes": 1.61E8,
+      "net_out_bytes": 1.66E8,
+      "block_read_bytes": 1560000.0,
+      "block_write_bytes": 573000.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:53.449981700Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:54.502785300Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:55.556263100Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:56.612660400Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:57.676128800Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:58.747862700Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:22:59.803798Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:00.851476600Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:01.903672300Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:02.966758700Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:04.020831200Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:05.080928Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:06.136113200Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:07.185131500Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:08.235395100Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:09.286744300Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:10.340791600Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:11.391777300Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:12.450108700Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:13.503330200Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:14.561954Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:15.618726400Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:16.680919300Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "unavailable_window",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.0,
+      "mem_working_set_mib": 0.0,
+      "net_in_bytes": 0.0,
+      "net_out_bytes": 0.0,
+      "block_read_bytes": 0.0,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:18.762247400Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "recovery",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 112.37,
+      "mem_working_set_mib": 74.66,
+      "net_in_bytes": 1510.0,
+      "net_out_bytes": 666.0,
+      "block_read_bytes": 2.37E7,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:20.816241800Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "recovery",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 10.62,
+      "mem_working_set_mib": 121.3,
+      "net_in_bytes": 7270.0,
+      "net_out_bytes": 12700.0,
+      "block_read_bytes": 2.9E7,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:22.875901500Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "recovery",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 0.96,
+      "mem_working_set_mib": 119.4,
+      "net_in_bytes": 9990.0,
+      "net_out_bytes": 16300.0,
+      "block_read_bytes": 2.9E7,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:24.943316300Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "recovery",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 163.16,
+      "mem_working_set_mib": 149.6,
+      "net_in_bytes": 517000.0,
+      "net_out_bytes": 80500.0,
+      "block_read_bytes": 3.47E7,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:27.002725400Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "recovery",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 199.82,
+      "mem_working_set_mib": 221.0,
+      "net_in_bytes": 3510000.0,
+      "net_out_bytes": 3080000.0,
+      "block_read_bytes": 3.91E7,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:30.067653300Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "recovery",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 58.25,
+      "mem_working_set_mib": 244.3,
+      "net_in_bytes": 7590000.0,
+      "net_out_bytes": 8610000.0,
+      "block_read_bytes": 3.91E7,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:32.124522500Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "recovery",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 42.92,
+      "mem_working_set_mib": 249.5,
+      "net_in_bytes": 1.07E7,
+      "net_out_bytes": 1.26E7,
+      "block_read_bytes": 3.91E7,
+      "block_write_bytes": 0.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:34.189574100Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "recovery",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 33.77,
+      "mem_working_set_mib": 244.5,
+      "net_in_bytes": 1.39E7,
+      "net_out_bytes": 1.67E7,
+      "block_read_bytes": 3.91E7,
+      "block_write_bytes": 32800.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:36.255856500Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "recovery",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 38.01,
+      "mem_working_set_mib": 247.3,
+      "net_in_bytes": 1.7E7,
+      "net_out_bytes": 2.07E7,
+      "block_read_bytes": 3.91E7,
+      "block_write_bytes": 32800.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:38.318523Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "recovery",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 27.15,
+      "mem_working_set_mib": 247.9,
+      "net_in_bytes": 1.98E7,
+      "net_out_bytes": 2.44E7,
+      "block_read_bytes": 3.91E7,
+      "block_write_bytes": 32800.0,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T14:23:41.326452100Z",
+      "run_id": "20261209T142233Z-667d14c6",
+      "design": "design-b",
+      "scaling_configuration": "4n",
+      "phase": "recovery",
+      "host": "localhost",
+      "container": "design-b-worker-1",
+      "cpu_percent": 25.62,
+      "mem_working_set_mib": 248.4,
+      "net_in_bytes": 2.45E7,
+      "net_out_bytes": 3.02E7,
+      "block_read_bytes": 3.91E7,
+      "block_write_bytes": 32800.0,
+      "error": ""
+    }
+  ]
+}

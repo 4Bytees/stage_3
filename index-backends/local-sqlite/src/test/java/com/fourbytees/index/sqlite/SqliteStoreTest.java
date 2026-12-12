@@ -46,13 +46,10 @@ class SqliteStoreTest {
         primary.replaceContentsFrom(replacementPath.toAbsolutePath().toString());
         assertEquals(2, primary.booksCount());
 
-        SqliteSearchBackend reader = new SqliteSearchBackend(primaryPath.toString(), 1);
-        try {
+        try (SqliteSearchBackend reader = new SqliteSearchBackend(primaryPath.toString(), 1)) {
             assertTrue(reader.getBookById(1).isEmpty(), "old books must be cleared on atomic swap");
             assertEquals("Book Ten", reader.getBookById(10).orElseThrow().getTitle());
             assertEquals(2, reader.search("gamma", null, null, null, 0, 10).total());
-        } finally {
-            reader.close();
         }
     }
 
@@ -113,13 +110,10 @@ class SqliteStoreTest {
         store.saveBookIndex(new BookMetadata(8, "Null Postings", "Author", "en", 2024), null);
 
         // Assert
-        SqliteSearchBackend reader = new SqliteSearchBackend(dbPath.toString(), 1);
-        try {
+        try (SqliteSearchBackend reader = new SqliteSearchBackend(dbPath.toString(), 1)) {
             assertEquals(1, reader.search("validterm", null, null, null, 0, 10).total());
             assertEquals(0, reader.search("emptyterm", null, null, null, 0, 10).total(),
                     "zero-frequency empty position lists must not be indexed");
-        } finally {
-            reader.close();
         }
 
         Path garbageFile = tempDir.resolve("not-sqlite.db");

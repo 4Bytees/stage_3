@@ -1,0 +1,60 @@
+{
+  "run_id": "20261209T125850Z-786141b2",
+  "timestamp": "2026-12-09T12:59:01.380196600Z",
+  "operations": [
+    {
+      "timestamp": "2026-12-09T12:58:59.763475500Z",
+      "task": "ingest",
+      "target": "http://10.22.146.67:7080",
+      "request_id": "matrix-20261209T125858Z-6a9d7d02",
+      "task_id": "",
+      "http_status": 200,
+      "worker_id": "worker-node1-a",
+      "node_host": "10.22.146.67",
+      "served_version": "",
+      "latency_ms": 900.423,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T12:59:00.230364300Z",
+      "task": "index",
+      "target": "http://10.22.146.71:7081",
+      "request_id": "matrix-20261209T125859Z-938984c6",
+      "task_id": "",
+      "http_status": 200,
+      "worker_id": "worker-node2-a",
+      "node_host": "10.22.146.71",
+      "served_version": "0",
+      "latency_ms": 465.006,
+      "error": ""
+    },
+    {
+      "timestamp": "2026-12-09T12:59:00.248800900Z",
+      "task": "search",
+      "target": "http://10.22.146.72:7082",
+      "request_id": "matrix-20261209T125900Z-9b5a7d8c",
+      "task_id": "",
+      "http_status": 200,
+      "worker_id": "worker-node3-a",
+      "node_host": "10.22.146.72",
+      "served_version": "26",
+      "latency_ms": 17.642,
+      "error": ""
+    }
+  ],
+  "role_change": {
+    "target": "http://10.22.146.71:7081",
+    "original_roles": [
+      "crawl",
+      "index"
+    ],
+    "temporary_roles": [
+      "search"
+    ],
+    "apply_http_status": 200,
+    "verified_roles": [
+      "search"
+    ],
+    "restore_http_status": 200
+  }
+}

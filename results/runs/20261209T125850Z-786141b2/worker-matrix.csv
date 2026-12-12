@@ -1,0 +1,4 @@
+timestamp,task,target,request_id,task_id,http_status,worker_id,node_host,served_version,latency_ms,error
+2026-12-09T12:58:59.763475500Z,ingest,http://10.22.146.67:7080,matrix-20261209T125858Z-6a9d7d02,,200,worker-node1-a,10.22.146.67,,900.423,
+2026-12-09T12:59:00.230364300Z,index,http://10.22.146.71:7081,matrix-20261209T125859Z-938984c6,,200,worker-node2-a,10.22.146.71,0,465.006,
+2026-12-09T12:59:00.248800900Z,search,http://10.22.146.72:7082,matrix-20261209T125900Z-9b5a7d8c,,200,worker-node3-a,10.22.146.72,26,17.642,

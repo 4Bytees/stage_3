@@ -34,7 +34,7 @@ import java.util.concurrent.TimeUnit;
  * <p>Ranking: single term, {@code freq DESC, book_id ASC} (same as Stage 2; the IDF factor is
  * constant for a single term so this is the exact TF-IDF order).</p>
  */
-public class SqliteSearchBackend implements SearchBackend {
+public class SqliteSearchBackend implements SearchBackend, AutoCloseable {
     private static final Logger log = LoggerFactory.getLogger(SqliteSearchBackend.class);
 
     private static final String SEARCH_SQL = """
