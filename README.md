@@ -11,22 +11,28 @@
 
 A distributed full-text book search engine comparing two index architectures (**Design A**: local versioned SQLite snapshots vs. **Design B**: partitioned Hazelcast in-memory index) behind a unified, role-configurable Java 17 worker runtime, dynamic Consul + Nginx service discovery, and a React/TypeScript search console.
 
+**Repository:** `https://github.com/4Bytees/stage_3` · **Group:** 4Bytees (ULPGC)
+
 ---
 
 ## Demonstration Video
 
 > [!IMPORTANT]
-> **Video Title:** `[Stage 3] Search Engine Project 4Bytees (ULPGC)`  
-> **Watch on YouTube:** [`[Stage 3] Search Engine Project 4Bytees (ULPGC)`](https://www.youtube.com/watch?v=Mgfg1BRBKtE)
+> **Video Title:** `[Stage 3] Search Engine Project - 4Bytees (ULPGC)`  
+> **Watch on YouTube:** [`[Stage 3] Search Engine Project - 4Bytees (ULPGC)`](https://youtu.be/Mgfg1BRBKtE)
 
-**Segment Index** *(aligned with the timestamp anchors in [`report/main.tex`](report/main.tex))*:
+**Video Chapters (`06:03`)** *(aligned with the timestamp anchors in [`report/main.tex`](report/main.tex))*:
 
-| Segment | Demonstrated Capability | Evidence Run(s) |
+| Timestamp | Chapter | Evidence Run(s) / Reference |
 |---|---|---|
-| `[VIDEO MM:SS]` | 4-PC physical deployment, interchangeable worker image, and node-by-task HTTP attribution | `20261209T125850Z-786141b2` |
-| `[VIDEO MM:SS]` | Hot role reassignment via `RoleManager` (`POST /internal/roles`) and Consul + Nginx dynamic discovery | `20261209T125923Z-2c9e36ac`, `20261209T150614Z-8e70c860` |
-| `[VIDEO MM:SS]` | Paired 4-node benchmark campaign: ingestion, incremental indexing, freshness, and search load | `lab-a-4n-v2` vs. `lab-b-4n-v2` |
-| `[VIDEO MM:SS]` | Live 1-node chaos failover (`node3` stopped under load) and post-recovery integrity reconciliation | `20261209T140743Z-d5130abe`, `20261209T142233Z-667d14c6` |
+| `00:00` | Intro & 4-PC Architecture Overview | 4-host LAN topology (`deploy/cluster/`) |
+| `00:19` | Design A (`local-sqlite`): 4-PC E2E Workload & Attribution | `20261209T125850Z-786141b2` |
+| `01:02` | Design A Dynamic Discovery & Gateway 403 Enforcement | `20261209T125923Z-2c9e36ac`, `20261209T130338Z-279a6a83` |
+| `01:48` | Design B (`hazelcast`): Dynamic Discovery in Consul UI | `20261209T150614Z-8e70c860` |
+| `02:38` | Paired 4-PC Benchmark Results & Resource Inversion | `lab-a-4n-v2` vs. `lab-b-4n-v2` |
+| `03:49` | Live 1-Node Chaos Failover on PC 3 & PC 1 (Design B) | `20261209T140743Z-d5130abe`, `20261209T142233Z-667d14c6` |
+| `04:41` | 2-Node Simultaneous Failure Limit Test & Index Rebuild | Interactive 2-node demo (`HTTP 503` -> `POST /internal/index/rebuild` -> `HTTP 200`) |
+| `05:44` | Design Choice & Repository | [`report/main.tex`](report/main.tex) Section 6 |
 
 ---
 

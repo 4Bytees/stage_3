@@ -40,25 +40,26 @@
 \textbf{Project title:} Distributed Search Engine --- Stage 3\\
 \textbf{Group name:} 4Bytees\\
 \textbf{Repository:} \url{https://github.com/4Bytees/stage_3}\\
-\textbf{Demonstration video:} \href{REPLACE_WITH_YOUTUBE_URL}
-{[Stage 3] Search Engine Project 4bytees (ULPGC)}
+\textbf{Demonstration video:} \href{https://youtu.be/Mgfg1BRBKtE}
+{[Stage 3] Search Engine Project - 4Bytees (ULPGC)}
 
 \vspace{1em}
 \begin{tabular}{ll}
 \textbf{Student} & \textbf{Student ID}\\
-Lucas Rodríguez Hernández & {[Student ID to be completed]}\\
-Javier Bolívar García-Izquierdo & {[Student ID to be completed]}\\
-June Argoitia Aguirrezabalaga & {[Student ID to be completed]}\\
-Sara Dévora Ortega & {[Student ID to be completed]}\\
+Lucas Rodríguez Hernández & 78826070X\\
+Javier Bolívar García-Izquierdo & 42280525Q\\
+June Argoitia Aguirrezabalaga & 73282163T\\
+Sara Dévora Ortega & 54149509B\\
 \end{tabular}
 
 \vspace{0.8em}
-\textbf{Demonstration video index (timestamps to complete before final export):}
+\textbf{Demonstration video index:}
 \begin{itemize}
-  \item \texttt{[VIDEO MM:SS]} --- 4-PC physical deployment, interchangeable worker image, and node-by-task attribution (\texttt{\seqsplit{20261209T125850Z-786141b2}}).
-  \item \texttt{[VIDEO MM:SS]} --- Hot role reassignment via \texttt{RoleManager} (\texttt{/internal/roles}) and Consul/Nginx dynamic discovery (\texttt{\seqsplit{20261209T125923Z-2c9e36ac}}, \texttt{\seqsplit{20261209T150614Z-8e70c860}}).
-  \item \texttt{[VIDEO MM:SS]} --- Paired 4-node benchmark campaign (\texttt{lab-a-4n-v2} vs.\ \texttt{lab-b-4n-v2}): ingestion, incremental indexing, freshness, and search load.
-  \item \texttt{[VIDEO MM:SS]} --- Live 1-node chaos failover on \texttt{node3} (\texttt{\seqsplit{20261209T140743Z-d5130abe}}, \texttt{\seqsplit{20261209T142233Z-667d14c6}}) and post-recovery integrity check.
+  \item \texttt{[VIDEO 00:22]} --- 4-PC physical deployment, interchangeable worker image, and node-by-task attribution (\texttt{\seqsplit{20261209T125850Z-786141b2}}).
+  \item \texttt{[VIDEO 01:06, 01:52]} --- Hot role reassignment via \texttt{RoleManager} (\texttt{/internal/roles}) and Consul/Nginx dynamic discovery (\texttt{\seqsplit{20261209T125923Z-2c9e36ac}}, \texttt{\seqsplit{20261209T150614Z-8e70c860}}).
+  \item \texttt{[VIDEO 02:42]} --- Paired 4-node benchmark campaign (\texttt{lab-a-4n-v2} vs.\ \texttt{lab-b-4n-v2}): ingestion, incremental indexing, freshness, and search load.
+  \item \texttt{[VIDEO 03:52]} --- Live 1-node chaos failover on \texttt{node3} (\texttt{\seqsplit{20261209T140743Z-d5130abe}}, \texttt{\seqsplit{20261209T142233Z-667d14c6}}) and post-recovery integrity check.
+  \item \texttt{[VIDEO 04:44 / 05:02]} --- 2-node simultaneous failure limit test on Design~B (\texttt{HTTP 503} fail-closed latch $\rightarrow$ \texttt{POST /internal/index/rebuild} $\rightarrow$ \texttt{HTTP 200 OK}).
 \end{itemize}
 
 \newpage
@@ -255,7 +256,7 @@ All four physical nodes execute the \textbf{exact same interchangeable Docker im
 through the lock-free \texttt{RoleManager} (\texttt{PUT}/\texttt{POST /internal/roles}).
 \texttt{WORKER\_ID} and \texttt{NODE\_HOST} identify the instance serving each HTTP request via
 \texttt{X-Worker-Id}, \texttt{X-Node-Host}, and \texttt{X-Served-Version} headers, persisted as
-verifiable request/task evidence (\texttt{[VIDEO MM:SS]}): in run \texttt{\seqsplit{20261209T125850Z-786141b2}}
+verifiable request/task evidence (\texttt{[VIDEO 00:22]}): in run \texttt{\seqsplit{20261209T125850Z-786141b2}}
 (\texttt{\seqsplit{worker-matrix.json}}, Table~\ref{tab:node-task-matrix}), \texttt{request\_id}
 \texttt{\seqsplit{matrix-20261209T125858Z-6a9d7d02}} proved \texttt{ingest} execution on \texttt{worker-node1-a}
 (\texttt{10.22.146.67:7080}), \texttt{\seqsplit{matrix-20261209T125859Z-938984c6}} proved \texttt{index}
@@ -463,7 +464,7 @@ untouched raw artifacts via
 
 \subsection*{Worker attribution and Consul/Nginx hot-toggle propagation}
 Run \texttt{\seqsplit{20261209T125850Z-786141b2}} (\texttt{\seqsplit{worker-matrix.json}}, Table~\ref{tab:node-task-matrix},
-\texttt{[VIDEO MM:SS]}) verified end-to-end HTTP attribution across distinct physical hosts running
+\texttt{[VIDEO 00:22]}) verified end-to-end HTTP attribution across distinct physical hosts running
 the same interchangeable worker image: \texttt{worker-node1-a} (\texttt{10.22.146.67:7080}) executed
 \texttt{ingest} (\texttt{request\_id=\allowbreak\seqsplit{matrix-20261209T125858Z-6a9d7d02}}, HTTP~200, 900.42\,ms),
 \texttt{worker-node2-a} (\texttt{10.22.146.71:7081}) executed \texttt{index}
@@ -478,7 +479,7 @@ confirmed active \texttt{search} attribution on the fourth physical host, \textt
 
 \input{generated/table_node_task_matrix.tex}
 
-Dynamic Consul registration and Nginx \texttt{SIGHUP} upstream reload (\texttt{[VIDEO MM:SS]}) were
+Dynamic Consul registration and Nginx \texttt{SIGHUP} upstream reload (\texttt{[VIDEO 01:06 / 01:52]}) were
 quantified across three hot-toggle runs on \texttt{node3} (\texttt{10.22.146.72:7082}) while polling
 the public gateway on \texttt{10.22.146.67:7000}:
 \begin{itemize}
@@ -532,7 +533,7 @@ Run ID (Design) & Phase & Timestamp (UTC) & Consul passing & Effective membershi
 
 \FloatBarrier
 
-\subsection*{Ingestion (cold vs.\ idempotent), indexing, incremental scaling, and freshness (\texttt{[VIDEO MM:SS]})}
+\subsection*{Ingestion (cold vs.\ idempotent), indexing, incremental scaling, and freshness (\texttt{[VIDEO 02:42]})}
 Both \texttt{lab-a-4n-v2} and \texttt{lab-b-4n-v2} executed identical \texttt{4n} parameters
 (\texttt{batch\_sizes=[25,100,250]}, \texttt{incremental\_\allowbreak{}batch\_\allowbreak{}size=20},
 \texttt{freshness\_probes=5}), defining a deterministic \texttt{in-scope} corpus of 315 documents
@@ -763,7 +764,7 @@ We separate strictly between the \textbf{live physical 1-node chaos experiments}
 embedded multi-node cluster tests and architectural design:
 
 \textbf{1. Live 1-node chaos experiment on the 4-PC cluster (\texttt{node3} failure,
-\texttt{[VIDEO MM:SS]}):} single-node chaos runs stopped the \texttt{node3} search worker container
+\texttt{[VIDEO 03:52]}):} single-node chaos runs stopped the \texttt{node3} search worker container
 (\texttt{10.22.146.72:7082}) for $\approx$25.3\,s under active search, ingestion, and indexing traffic
 within the declared 1-node fault-tolerance budget (Table~\ref{tab:chaos-integrity},
 Figure~\ref{fig:chaos-timeline}):
@@ -841,7 +842,7 @@ cluster verification):} \textbf{no automated 2-node \texttt{chaos} run with a JS
 in-RAM partitions mid-session; however, a \textbf{live interactive 2-node demonstration} stopped
 \texttt{node3}+\texttt{node4} simultaneously to verify fail-closed \texttt{GET /ready} $\rightarrow$
 \texttt{HTTP 503} (\texttt{partitionLostCount=271}) and recovery via
-\texttt{POST \seqsplit{/internal/index/rebuild}} (\texttt{[VIDEO MM:SS]}). Because \texttt{node1}
+\texttt{POST \seqsplit{/internal/index/rebuild}} (\texttt{[VIDEO 04:44 / 05:02]}). Because \texttt{node1}
 co-hosted the control/ingress SPOFs (Consul, ActiveMQ, Nginx, corpus server), any 2-worker kill
 among \texttt{node2..4} either eliminates 100\,\% of configured \texttt{search} replicas
 (\texttt{node3}+\texttt{node4}, requiring manual hot role promotion on \texttt{node2}) or exceeds
