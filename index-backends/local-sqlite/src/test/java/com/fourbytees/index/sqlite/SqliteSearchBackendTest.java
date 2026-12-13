@@ -82,7 +82,6 @@ class SqliteSearchBackendTest {
         assertEquals(-1L, snapStore.size(99));
         assertTrue(snapStore.sha256Of(99).isEmpty());
 
-        // Directory in place of snapshot & sha256 files must raise StorageException (never -1 / empty)
         Files.createDirectories(snapStore.dir().resolve("metadata_v5.db"));
         Files.createDirectories(snapStore.dir().resolve("metadata_v5.db.sha256"));
         assertThrows(StorageException.class, () -> snapStore.size(5));
@@ -92,7 +91,6 @@ class SqliteSearchBackendTest {
         Files.writeString(corruptVersionFile, "not-a-valid-version");
         assertThrows(StorageException.class, () -> new LocalVersionTracker(tempDir.resolve("broken.db").toString()));
 
-        // Broken SQLite schema on search raises StorageException (HTTP 503)
         Path badDb = tempDir.resolve("bad-search.db");
         Files.writeString(badDb, "this is not a sqlite database");
         SqliteSearchBackend badBackend = new SqliteSearchBackend(badDb.toString(), 1);
@@ -154,7 +152,6 @@ class SqliteSearchBackendTest {
             backend.close();
         }
         assertTrue(error.get() == null, "concurrent reads failed during snapshot reload: " + error.get());
-        // Closed backend must reject new reads with StorageException rather than reopening connections
         assertThrows(StorageException.class, () -> backend.search("ocean", null, null, null, 0, 10));
     }
 }

@@ -11,7 +11,7 @@ function readInitialTheme(): Theme {
       return stored;
     }
   } catch {
-    // ignore storage access errors
+    void 0;
   }
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -32,7 +32,7 @@ export function useTheme() {
     try {
       window.localStorage.setItem(STORAGE_KEY, theme);
     } catch {
-      // ignore storage write errors
+      return;
     }
   }, [theme]);
 

@@ -154,16 +154,13 @@ public class IndexingOrchestratorTest {
 
     @Test
     void forcedIndexOnMissingOrFailingBookDoesNotLeaveStuckIndexingState() throws Exception {
-        // Arrange
         f.downloaded(30, "ocean wave");
         f.orchestrator.indexDownloadedBook(30);
         assertEquals(SystemConstants.STATE_INDEXED, f.bookState.get(30));
 
-        // Act & Assert 1: missing book does not create phantom INDEXING state
         assertThrows(NoSuchFileException.class, () -> f.orchestrator.indexBook(999, true));
         assertNull(f.bookState.get(999), "missing document must not leave STATE_INDEXING behind");
 
-        // Act & Assert 2: write failure during forced re-index restores previous STATE_INDEXED
         f.writer.failNextWrite();
         assertThrows(IllegalStateException.class, () -> f.orchestrator.indexBook(30, true));
         assertEquals(SystemConstants.STATE_INDEXED, f.bookState.get(30),
@@ -172,7 +169,6 @@ public class IndexingOrchestratorTest {
 
     @Test
     void supersededClaimDuringParseDoesNotDoubleWriteOrDoubleIncrementVersion() throws Exception {
-        // Arrange
         f.downloaded(40, "ocean wave");
         CountDownLatch slowNodeEnteredParse = new CountDownLatch(1);
         CountDownLatch allowSlowNodeToContinue = new CountDownLatch(1);
@@ -211,10 +207,8 @@ public class IndexingOrchestratorTest {
             }
         });
 
-        // Act
         slowThread.start();
         assertTrue(slowNodeEnteredParse.await(2, TimeUnit.SECONDS));
-        // Simulate slow-node claim expiry while stuck in parseBook, allowing peer-node to take over and finish
         KeyValueStore<Integer, BookClaim> claims = f.coord.map(SystemConstants.MAP_BOOK_CLAIMS);
         claims.put(40, new BookClaim("slow-node", System.currentTimeMillis() - f.config.indexingTimeoutMs - 1_000L));
         assertEquals(IndexingResult.INDEXED, peerNode.indexDownloadedBook(40));
@@ -222,7 +216,6 @@ public class IndexingOrchestratorTest {
         allowSlowNodeToContinue.countDown();
         slowThread.join(3_000L);
 
-        // Assert
         assertEquals(IndexingResult.ALREADY_INDEXED, slowOutcome[0]);
         assertEquals(1, f.writer.writes.get(), "superseded claimant must not write a second time");
         assertEquals(1L, f.coord.indexVersion().current(), "indexVersion must only increment once");

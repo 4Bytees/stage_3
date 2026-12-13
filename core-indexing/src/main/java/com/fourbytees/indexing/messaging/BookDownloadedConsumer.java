@@ -75,7 +75,6 @@ public class BookDownloadedConsumer implements Runnable {
                     if (message instanceof TextMessage text) {
                         process(session, text);
                     } else if (message != null) {
-                        // Not text: it can never be processed, so acknowledge it instead of looping.
                         log.warn("Discarding non-text message {}", message.getJMSMessageID());
                         message.acknowledge();
                     }
@@ -94,7 +93,6 @@ public class BookDownloadedConsumer implements Runnable {
         try {
             session.close();
         } catch (Exception ignored) {
-            // closing a broken session must never skip connection cleanup
         }
     }
 

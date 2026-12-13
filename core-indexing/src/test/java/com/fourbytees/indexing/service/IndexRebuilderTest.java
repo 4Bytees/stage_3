@@ -53,7 +53,6 @@ public class IndexRebuilderTest {
         assertEquals(1, f.writer.indexedBooksCount());
         assertNotNull(f.writer.books().get(99), "previous index is still active");
         assertEquals(0, f.coord.indexVersion().current(), "no version is published for a failed rebuild");
-        // the lock was released: a later rebuild is allowed to start
         assertThrows(IndexRebuilder.RebuildFailedException.class, rebuilder::rebuild);
         rebuilder.shutdown();
     }
@@ -139,7 +138,6 @@ public class IndexRebuilderTest {
         IndexRebuilder rebuilder = new IndexRebuilder(abortThrowingWriter, f.coord, f.orchestrator, 2, 5_000, 30_000, f.ledger);
         try {
             assertThrows(IndexRebuilder.RebuildFailedException.class, rebuilder::rebuild);
-            // Second rebuild must NOT fail with RebuildInProgressException (409)
             IndexRebuilder.RebuildResult second = rebuilder.rebuild();
             assertEquals(1, second.booksProcessed());
         } finally {
@@ -149,7 +147,6 @@ public class IndexRebuilderTest {
 
     @Test
     void rebuildFailsFastWhenParseTaskExceedsTimeoutAndRestoresInterruptOnInterruption() throws Exception {
-        // Arrange
         CountDownLatch releaseHungParse = new CountDownLatch(1);
         IndexRebuilder.BookSource hungSource = new IndexRebuilder.BookSource() {
             @Override public List<Integer> listReadyBookIds() { return List.of(1); }
@@ -162,12 +159,10 @@ public class IndexRebuilderTest {
                 f.writer, f.coord, hungSource, 1, 5_000, 30_000, f.ledger, null, null, 30L);
 
         try {
-            // Act 1: timeout in ~30ms
             long t0 = System.nanoTime();
             assertThrows(IndexRebuilder.RebuildFailedException.class, fastTimeoutRebuilder::rebuild);
             long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t0);
 
-            // Assert 1
             assertTrue(elapsedMs < 1_500L, "rebuild must abort near 30ms parse timeout, took " + elapsedMs + "ms");
             assertEquals(0, f.writer.indexedBooksCount());
         } finally {
@@ -175,7 +170,6 @@ public class IndexRebuilderTest {
             fastTimeoutRebuilder.shutdown();
         }
 
-        // Arrange 2: interrupt thread waiting on rebuild
         CountDownLatch enteredParse = new CountDownLatch(1);
         CountDownLatch blockParse = new CountDownLatch(1);
         IndexRebuilder.BookSource blockingSource = new IndexRebuilder.BookSource() {
@@ -197,13 +191,11 @@ public class IndexRebuilderTest {
         });
 
         try {
-            // Act 2
             caller.start();
             assertTrue(enteredParse.await(2, TimeUnit.SECONDS));
             caller.interrupt();
             caller.join(2_000L);
 
-            // Assert 2
             assertTrue(interruptPreserved.get(), "InterruptedException during rebuild must restore Thread interrupt flag");
         } finally {
             blockParse.countDown();

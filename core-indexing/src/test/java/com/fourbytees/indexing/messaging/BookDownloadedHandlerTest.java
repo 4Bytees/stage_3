@@ -82,15 +82,12 @@ public class BookDownloadedHandlerTest {
 
     @Test
     void invalidBookIdFailedStateAndRepeatedUnclaimableBooksRouteToDlqWithoutInfiniteLoop() {
-        // bookId <= 0 goes straight to DLQ
         assertEquals(BookDownloadedHandler.Action.DEAD_LETTER, handler.handle(event(0)).action());
         assertEquals(BookDownloadedHandler.Action.DEAD_LETTER, handler.handle(event(-5)).action());
 
-        // Permanently FAILED book goes straight to DLQ instead of looping forever
         f.bookState.put(55, SystemConstants.STATE_FAILED);
         assertEquals(BookDownloadedHandler.Action.DEAD_LETTER, handler.handle(event(55)).action());
 
-        // Missing document with null bookState retries bounded times then routes to DLQ
         assertEquals(BookDownloadedHandler.Action.RECOVER, handler.handle(event(77)).action());
         assertEquals(BookDownloadedHandler.Action.RECOVER, handler.handle(event(77)).action());
         var finalDecision = handler.handle(event(77));

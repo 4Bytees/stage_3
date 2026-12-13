@@ -29,7 +29,6 @@ public final class NodeIdentity {
             host = local.getHostName();
             address = local.getHostAddress();
         } catch (Exception ignored) {
-            // keep defaults
         }
         String id = Env.get("NODE_ID", host);
         long pid = ProcessHandle.current().pid();

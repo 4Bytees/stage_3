@@ -131,7 +131,7 @@ public class HeaderParser {
             return LANGUAGE_MAP.get(rawLang);
         }
         if (LANGUAGE_MAP.containsValue(rawLang)) {
-            return rawLang; // Already provided as a supported ISO code.
+            return rawLang;
         }
         log.warn("Book ID {}: Unrecognized or unsupported language '{}', assigning null.", bookId, rawLang);
         return null;

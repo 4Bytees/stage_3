@@ -74,11 +74,9 @@ describe('SearchWorkspace end-to-end UI interactions', () => {
 
     render(<App />);
 
-    // Gateway liveness + live facets populated
     expect(await screen.findByText(/200 OK/i)).toBeInTheDocument();
     expect(await screen.findByRole('option', { name: /EN · English/i })).toBeInTheDocument();
 
-    // Execute search
     const searchInput = screen.getByRole('searchbox', { name: /search query/i });
     await user.type(searchInput, 'whale');
     await user.click(screen.getByRole('button', { name: /^search$/i }));
@@ -87,14 +85,12 @@ describe('SearchWorkspace end-to-end UI interactions', () => {
     expect(screen.getByText('Herman Melville')).toBeInTheDocument();
     expect(screen.getAllByText('worker-w3').length).toBeGreaterThan(0);
 
-    // Inspect book detail via GET /books/2701
     await user.click(screen.getByRole('button', { name: /inspect/i }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('Moby Dick');
     expect(dialog).toHaveTextContent('worker-w4');
     expect(dialog).toHaveTextContent('gutenberg.org/ebooks/2701');
 
-    // Close modal with close button
     await user.click(screen.getByRole('button', { name: /close modal/i }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
@@ -132,14 +128,12 @@ describe('SearchWorkspace end-to-end UI interactions', () => {
 
     render(<App />);
 
-    // Trigger 502 Bad Gateway state
     const input = screen.getByRole('searchbox', { name: /search query/i });
     await user.type(input, 'broken');
     await user.click(screen.getByRole('button', { name: /^search$/i }));
     expect(await screen.findByText(/Bad Gateway \(HTTP 502\)/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
 
-    // Clear query so 6x burst uses fallback "love" and populates both workers
     await user.clear(input);
     await user.click(screen.getByRole('button', { name: /6× Round-Robin Load Check/i }));
 
@@ -189,7 +183,6 @@ describe('SearchWorkspace end-to-end UI interactions', () => {
     await user.click(screen.getByRole('button', { name: /Jump to page 1/i }));
     expect(await screen.findByText('Around the World')).toBeInTheDocument();
 
-    // Theme toggle switches class on documentElement
     const initiallyDark = document.documentElement.classList.contains('dark');
     const toggleBtn = screen.getByRole('button', { name: /switch to (light|dark) theme/i });
     await user.click(toggleBtn);

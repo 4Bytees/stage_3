@@ -150,7 +150,6 @@ final class HazelcastPartitionListener {
                 ps.removePartitionLostListener(partitionLostListenerId);
             }
         } catch (RuntimeException ignored) {
-            // Hazelcast already shutting down
         }
     }
 

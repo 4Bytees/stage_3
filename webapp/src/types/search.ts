@@ -36,7 +36,6 @@ export function formatLanguageLabel(code: string): string {
   return label ? `${normalized.toUpperCase()} · ${label}` : code.toUpperCase();
 }
 
-/** Exact JSON contract of com.fourbytees.common.model.Book */
 export interface BookDto {
   book_id: number;
   title: string | null;
@@ -45,14 +44,12 @@ export interface BookDto {
   year: number | null;
 }
 
-/** Exact JSON contract of filters object echoed by GET /search */
 export interface SearchFiltersApplied {
   author?: string;
   language?: string;
   year?: string;
 }
 
-/** Exact JSON contract returned by SearchHandlers.search() on HTTP 200 */
 export interface SearchResponseDto {
   query: string;
   filters: SearchFiltersApplied;
@@ -62,19 +59,16 @@ export interface SearchResponseDto {
   results: BookDto[];
 }
 
-/** Exact JSON contract returned by SearchHandlers.filters() on HTTP 200 */
 export interface FiltersResponseDto {
   languages: string[];
   years: number[];
 }
 
-/** Exact sanitized JSON error payload built by ApiErrors.java */
 export interface ApiErrorBody {
   error: string;
   message?: string;
 }
 
-/** Query parameters accepted by SearchHandlers.search() */
 export interface SearchQueryParams {
   q: string;
   author: string;
@@ -93,7 +87,6 @@ export const DEFAULT_SEARCH_PARAMS: SearchQueryParams = {
   limit: 20,
 };
 
-/** Real observability metadata extracted strictly from gateway/worker HTTP headers */
 export interface WorkerResponseMeta {
   endpoint: string;
   status: number;

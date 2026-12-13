@@ -90,7 +90,6 @@ public class JmsSupplier {
             try {
                 conn.close();
             } catch (Exception ignored) {
-                // already broken
             }
         }
     }

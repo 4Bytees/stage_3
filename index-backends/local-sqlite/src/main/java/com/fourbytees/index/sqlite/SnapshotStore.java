@@ -88,7 +88,6 @@ public final class SnapshotStore {
             try {
                 Files.deleteIfExists(tmp);
             } catch (IOException ignored) {
-                // best effort
             }
             throw new StorageException("Could not publish snapshot v" + version + ": " + e.getMessage(), e);
         }

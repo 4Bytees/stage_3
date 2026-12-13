@@ -50,7 +50,6 @@ public final class EnvironmentMetadata {
                 }
             }
         } catch (Exception ignored) {
-            // git may not be installed in minimal runtime containers
         }
         return "unknown";
     }

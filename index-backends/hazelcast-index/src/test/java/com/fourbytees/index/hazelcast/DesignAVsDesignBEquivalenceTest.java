@@ -41,19 +41,16 @@ class DesignAVsDesignBEquivalenceTest {
             SearchBackend readerBNode3 = cluster.backends.get(2).reader();
 
             List<CorpusDoc> corpus = List.of(
-                    // Exact frequency ties on "voyage" (freq = 3 for books 50, 10, 30 -> order MUST be 10, 30, 50)
                     new CorpusDoc(new BookMetadata(50, "Voyage Fifty", "Jules Verne", "fr", 1870),
                             "voyage voyage voyage submarine nautilus ocean"),
                     new CorpusDoc(new BookMetadata(10, "Voyage Ten", "Jules Verne", "fr", 1873),
                             "voyage voyage voyage balloon world"),
                     new CorpusDoc(new BookMetadata(30, "Voyage Thirty", "Herman Melville", "en", 1851),
                             "voyage voyage voyage whale whale whale whale ocean"),
-                    // Higher and lower frequencies on "voyage"
                     new CorpusDoc(new BookMetadata(5, "Grand Odyssey", "Homer Poet", "el", 1800),
                             "voyage voyage voyage voyage voyage sea ithaca"),
                     new CorpusDoc(new BookMetadata(99, "Short Trip", "Jane Austen", "en", 1813),
                             "voyage society manners pride prejudice pride"),
-                    // Edge metadata cases: null year, null language, empty language, uppercase/mixed author
                     new CorpusDoc(new BookMetadata(12, "Anonymous Chronicle", "Unknown Scribe", null, null),
                             "chronicle ancient kingdom society"),
                     new CorpusDoc(new BookMetadata(15, "Blank Lang Tome", "Miguel de Cervantes", "", 1605),
@@ -64,10 +61,8 @@ class DesignAVsDesignBEquivalenceTest {
                             "dialectic reason spirit logic"),
                     new CorpusDoc(new BookMetadata(40, "Pride Revisited", "Jane Austen", "en", 1813),
                             "pride pride manners society london"),
-                    // Book 77 will be re-indexed below to verify update equivalence too
                     new CorpusDoc(new BookMetadata(77, "Mutable Draft", "Draft Author", "it", 1920),
                             "obsoleteword voyage voyage"),
-                    // Edge cases: year == 0 (excluded from availableYears), empty postings, and Unicode + wildcard authors
                     new CorpusDoc(new BookMetadata(88, "Zero Year Tome", "Luis Camoes", "pt", 0),
                             "voyage ocean"),
                     new CorpusDoc(new BookMetadata(89, "Stopwords Only Book", "Dutch Author", "nl", 1750),
@@ -82,7 +77,6 @@ class DesignAVsDesignBEquivalenceTest {
                 writerB.saveBookIndex(doc.meta(), postings);
             }
 
-            // Re-index book 77 in BOTH backends with changed metadata and postings
             BookMetadata updated77 = new BookMetadata(77, "Mutable Final", "Elena Ferrante", "en", 1813);
             Map<String, List<Integer>> updatedPostings77 =
                     BodyTokenizer.tokenize("society society society society pride").postings();
@@ -93,27 +87,24 @@ class DesignAVsDesignBEquivalenceTest {
                 assertEquals(writerA.indexedBooksCount(), writerB.indexedBooksCount(), "indexedBooksCount");
 
                 for (SearchBackend readerB : List.of(readerBNode1, readerBNode2, readerBNode3)) {
-                    // 1. Facets (/search/filters)
                     assertEquals(readerA.availableLanguages(), readerB.availableLanguages(), "availableLanguages");
                     assertEquals(readerA.availableYears(), readerB.availableYears(), "availableYears");
 
-                    // 2. Book lookup by ID (/books/{id}) including existing, re-indexed, null-field, zero-year, empty-postings, and missing IDs
                     for (int id : List.of(1, 5, 10, 12, 15, 20, 25, 30, 40, 50, 77, 88, 89, 99, 9999)) {
                         assertOptionalBooksEqual(readerA.getBookById(id), readerB.getBookById(id), "bookId=" + id);
                     }
 
-                    // 3. Exhaustive query + filter + pagination matrix
                     String[] queries = {
                             "voyage",
                             "  VOYAGE!! ",
-                            "voyage whale",          // multi-term: first valid token is "voyage"
-                            "the voyage",            // leading stop-word -> empty normalized term
-                            "and or the",            // stop-words only
-                            "xy",                    // < 3 letters
+                            "voyage whale",
+                            "the voyage",
+                            "and or the",
+                            "xy",
                             "society",
                             "pride",
                             "whale",
-                            "obsoleteword",          // removed on re-index of 77
+                            "obsoleteword",
                             "nonexistenttermxyz",
                             ""
                     };
@@ -124,12 +115,11 @@ class DesignAVsDesignBEquivalenceTest {
 
                     for (String q : queries) {
                         assertSearchEquivalent(readerA, readerB, q, null, null, null, 0, 20);
-                        // Pagination edge cases on every query
                         assertSearchEquivalent(readerA, readerB, q, null, null, null, 0, 2);
                         assertSearchEquivalent(readerA, readerB, q, null, null, null, 2, 2);
                         assertSearchEquivalent(readerA, readerB, q, null, null, null, 4, 3);
-                        assertSearchEquivalent(readerA, readerB, q, null, null, null, 50, 10); // offset past total
-                        assertSearchEquivalent(readerA, readerB, q, null, null, null, 0, 0);   // limit == 0 exact total
+                        assertSearchEquivalent(readerA, readerB, q, null, null, null, 50, 10);
+                        assertSearchEquivalent(readerA, readerB, q, null, null, null, 0, 0);
                     }
 
                     for (String author : authors) {
@@ -147,7 +137,6 @@ class DesignAVsDesignBEquivalenceTest {
                         }
                     }
 
-                    // Explicit check of tie-break order on "voyage": 5 (freq 5), then 10, 30, 50 (all freq 3), then 15, 88, 91, 99 (freq 1)
                     SearchResult voyage = readerB.search("voyage", null, null, null, 0, 20);
                     assertEquals(List.of(5, 10, 30, 50, 15, 88, 91, 99),
                             voyage.books().stream().map(Book::getBook_id).toList());

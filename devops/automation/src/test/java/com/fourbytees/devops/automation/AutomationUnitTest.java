@@ -44,7 +44,6 @@ class AutomationUnitTest {
         assertEquals(55.0, StatsCalculator.mean(values), 0.001);
         assertEquals(30.2765, StatsCalculator.sampleStdDev(values), 0.001);
 
-        // 3 repetitions: [100, 110, 120] -> mean=110, s=10, df=2 -> t=4.303 -> ci95 = 4.303 * 10 / sqrt(3) = 24.843
         List<Double> reps = List.of(100.0, 110.0, 120.0);
         assertEquals(110.0, StatsCalculator.mean(reps), 0.001);
         assertEquals(10.0, StatsCalculator.sampleStdDev(reps), 0.001);
@@ -123,7 +122,6 @@ class AutomationUnitTest {
             assertTrue(Files.isRegularFile(file), "missing chart " + png);
             byte[] bytes = Files.readAllBytes(file);
             assertTrue(bytes.length > 5_000, "chart PNG looks unexpectedly small: " + png);
-            // PNG magic bytes: 0x89 0x50 0x4E 0x47
             assertEquals((byte) 0x89, bytes[0]);
             assertEquals((byte) 'P', bytes[1]);
             assertEquals((byte) 'N', bytes[2]);
@@ -290,7 +288,6 @@ class AutomationUnitTest {
             Collections.sort(expectedSorted);
             assertEquals(expectedSorted, commonEntry.get("book_ids"));
 
-            // Persist paired Design A and Design B runs with expected_query_results.json
             Path runsDir = tempDir.resolve("eq-runs");
             Map<String, Object> sharedParams = Map.of(
                     "batch_sizes", List.of(25, 100),
@@ -313,7 +310,6 @@ class AutomationUnitTest {
             List<RunLoader.LoadedRun> loadedMatched = RunLoader.loadRuns(runsDir);
             assertTrue(PairedRunValidator.validate(loadedMatched).isEmpty(), "identical equivalence files must pair cleanly");
 
-            // Now introduce a search equivalence drift in Design B and verify PairedRunValidator catches it
             Map<String, Object> driftedDoc = Map.of("run_id", "run-b", "queries", List.of(
                     Map.of("query", "commonterm", "total", 104, "book_ids", expectedSorted.subList(0, 104)),
                     Map.of("query", "lexaterm", "total", 3, "book_ids", List.of(100_002, 100_010, 100_050)),
@@ -353,7 +349,6 @@ class AutomationUnitTest {
         RunArtifacts.writeJson(runDir.resolve("benchmark.json"), Map.of(
                 "run_id", "lab-4n-a", "design", "design-a", "scaling_configuration", "4n",
                 "resource_samples", List.of(s1)));
-        // resources.csv duplicates s1 and adds s1Extra; resources-node2.csv and resources-node3.csv add other PCs
         RunArtifacts.writeCsv(runDir.resolve("resources.csv"), ResourceSample.CSV_COLUMNS, List.of(s1, s1Extra));
         RunArtifacts.writeCsv(runDir.resolve("resources-node2.csv"), ResourceSample.CSV_COLUMNS, List.of(s2a, s2b));
         RunArtifacts.writeCsv(runDir.resolve("resources-node3.csv"), ResourceSample.CSV_COLUMNS, List.of(s3));
@@ -408,8 +403,6 @@ class AutomationUnitTest {
 
     @Test
     void pairedValidatorAcceptsOutOfScopeResidualBookIdsWithInfoAndFailsOnInScopeDiscrepancies() throws Exception {
-        // Deterministic scope: book_id_start=100000, batch_sizes=[25, 100], incremental_batch_size=20, freshness_probes=5
-        // In-scope intervals: tiers [100000..100099], incremental [110100..110139], freshness [150100..150104] (145 books)
         Map<String, Object> scopedParams = new LinkedHashMap<>();
         scopedParams.put("book_id_start", 100_000);
         scopedParams.put("batch_sizes", List.of(25, 100));
@@ -426,7 +419,6 @@ class AutomationUnitTest {
         for (int id = 150_100; id < 150_105; id++) inScopeCommon.add(id);
         List<Integer> inScopeLexA = List.of(100_000, 100_042, 110_105, 150_102);
 
-        // (a) Valid in-scope equivalence with differing out-of-scope residual IDs from prior 500-book runs
         List<Integer> idsWithResidualsA = new ArrayList<>(inScopeCommon);
         idsWithResidualsA.addAll(List.of(100_300, 110_500));
         Collections.sort(idsWithResidualsA);
@@ -466,7 +458,6 @@ class AutomationUnitTest {
         assertTrue(validReport.infoMessages().get(0).contains("INFO [PairedRunValidator] [4n]"));
         assertTrue(validReport.infoMessages().get(0).contains("design-a=2, design-b=5 (delta=3)"));
 
-        // (b.1) Strict failure when an in-scope ID is missing in Design B (e.g. freshness probe 150_104 dropped)
         List<Integer> missingInScopeB = new ArrayList<>(idsWithResidualsB);
         missingInScopeB.remove(Integer.valueOf(150_104));
         RunArtifacts.writeJson(runsDir.resolve("run-b/expected_query_results.json"), Map.of(
@@ -479,7 +470,6 @@ class AutomationUnitTest {
         assertEquals(1, missingIssues.size());
         assertTrue(missingIssues.get(0).message().contains("within experiment scope"));
 
-        // (b.2) Strict failure when an extra in-scope ID appears in Design B (e.g. extra hit 100_099 on lexaterm)
         List<Integer> extraInScopeLexB = new ArrayList<>(lexAWithResidualsB);
         extraInScopeLexB.add(100_099);
         Collections.sort(extraInScopeLexB);

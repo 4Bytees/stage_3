@@ -1,7 +1,3 @@
-# Design A (complete local index copy per search node + versioned snapshot publication), ONE machine for smoke tests.
-#   w1, w2 = crawl+index (any of them can publish; the rebuild lock allows only one at a time)
-#   w3, w4 = search only (download metadata_vN.db, verify SHA-256, swap, /ready only when they hold the latest snapshot)
-# Run from this folder:  docker compose up --build
 x-worker: &worker
   build:
     context: ../../..

@@ -120,7 +120,6 @@ public final class DeterministicCorpusGenerator {
     public String generateBody(int bookId) {
         Random rng = new Random(seed ^ (bookId * 0x9E3779B97F4A7C15L));
         StringBuilder body = new StringBuilder(wordsPerBook * 10);
-        // Always include commonterm (weighted by bookId % 5 + 1 for deterministic ranking variety) and unique idterm
         int commonRepeats = (bookId % 5) + 1;
         for (int i = 0; i < commonRepeats; i++) {
             body.append("commonterm ");
@@ -129,7 +128,6 @@ public final class DeterministicCorpusGenerator {
 
         int remaining = Math.max(0, wordsPerBook - commonRepeats - 1);
         for (int i = 0; i < remaining; i++) {
-            // Skewed Zipf-like draw: squared uniform favors frequent core terms while exercising long tail
             double u = rng.nextDouble();
             int idx = (int) Math.floor(u * u * vocabSize);
             if (idx >= vocabSize) idx = vocabSize - 1;

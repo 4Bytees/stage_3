@@ -103,7 +103,6 @@ class WorkerErrorRoutesTest {
             }
         };
 
-        // Snapshot points to a directory (not a readable regular file) -> Files.newInputStream throws IOException
         Path unreadableSnapshotDir = tempDir.resolve("dir-as-snapshot");
         unreadableSnapshotDir.toFile().mkdirs();
         SnapshotSupport failingSnapshot = new SnapshotSupport() {
@@ -150,33 +149,27 @@ class WorkerErrorRoutesTest {
                 backend, searchRole, jms, failingSnapshot, new AtomicLong(-1L)).register(app);
         app.start(port);
         try {
-            // /ready must return 503 when servedVersion() throws StorageException
             HttpResponse<String> ready = get(port, "/ready");
             assertEquals(503, ready.statusCode(), ready.body());
             assertTrue(ready.body().contains("\"ready\":false"));
             assertFalse(ready.body().contains("secret-served-version-error"));
 
-            // /search throwing StorageException -> 503 sanitized JSON
             HttpResponse<String> search = get(port, "/search?q=ocean");
             assertEquals(503, search.statusCode(), search.body());
             assertTrue(search.body().contains("Service Unavailable"));
             assertFalse(search.body().contains("secret-index-storage-error"));
 
-            // /internal/snapshot/-1 -> 400 Bad Request
             HttpResponse<String> negSnap = get(port, "/internal/snapshot/-1");
             assertEquals(400, negSnap.statusCode(), negSnap.body());
 
-            // /books/-5 -> 400 Bad Request
             HttpResponse<String> negBook = get(port, "/books/-5");
             assertEquals(400, negBook.statusCode(), negBook.body());
 
-            // /internal/snapshot/1 failing IO -> 500 sanitized JSON (no path/exception leak)
             HttpResponse<String> snap = get(port, "/internal/snapshot/1");
             assertEquals(500, snap.statusCode(), snap.body());
             assertTrue(snap.body().contains("Internal server error"));
             assertFalse(snap.body().contains("dir-as-snapshot"));
 
-            // /internal/diagnostics/cluster on non-Hazelcast backend -> coherent 200 JSON (Design A parity)
             HttpResponse<String> diag = get(port, "/internal/diagnostics/cluster");
             assertEquals(200, diag.statusCode(), diag.body());
             assertTrue(diag.headers().firstValue("Content-Type").orElse("").contains("application/json"));
@@ -184,7 +177,6 @@ class WorkerErrorRoutesTest {
             assertTrue(diag.body().contains("\"partition_count\":0"));
             assertTrue(diag.body().contains("\"crawl_queue\""));
 
-            // Unsafe X-Request-Id is sanitized/regenerated
             HttpRequest unsafeReqId = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/health"))
                     .header("X-Request-Id", "unsafe id with spaces & symbols!")
                     .GET().build();
@@ -194,7 +186,6 @@ class WorkerErrorRoutesTest {
             assertFalse(echoedReqId.isBlank());
             assertFalse(echoedReqId.contains(" "), "unsafe X-Request-Id must be replaced with a clean token");
 
-            // /internal/roles rejects null role items and blank target node, and trims valid remote node names
             HttpResponse<String> nullRoleResp = putJson(port, "/internal/roles", "{\"roles\":[null]}");
             assertEquals(400, nullRoleResp.statusCode(), nullRoleResp.body());
             assertEquals(Set.of("search"), roles.activeRoles());
@@ -215,7 +206,6 @@ class WorkerErrorRoutesTest {
 
     @Test
     void readySanitizesClusterDiagnosticsExceptionAndSearchSurvivesLedgerFailure() throws Exception {
-        // Arrange
         int port;
         try (ServerSocket s = new ServerSocket(0)) {
             port = s.getLocalPort();
@@ -296,12 +286,10 @@ class WorkerErrorRoutesTest {
                 backend, searchRole, new JmsSupplier("tcp://127.0.0.1:1"), null, new AtomicLong(-1L)).register(app);
         app.start(port);
         try {
-            // Act & Assert 1: /ready catches diagnostics RuntimeException and returns sanitized 503
             HttpResponse<String> readyResp = get(port, "/ready");
             assertEquals(503, readyResp.statusCode(), readyResp.body());
             assertFalse(readyResp.body().contains("secret-hazelcast-partition-internal-error"));
 
-            // Act & Assert 2: /search with TRACE_SEARCH=true still returns 200 OK even if TaskLedger store fails
             HttpResponse<String> searchResp = get(port, "/search?q=voyage");
             assertEquals(200, searchResp.statusCode(), searchResp.body());
         } finally {

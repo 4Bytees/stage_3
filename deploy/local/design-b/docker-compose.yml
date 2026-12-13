@@ -1,7 +1,3 @@
-# Design B (distributed in-memory inverted index partitioned in Hazelcast with synchronous backups), ONE machine for smoke tests.
-#   w1, w2 = crawl+index (mutate distributed IMap partitions directly via EntryProcessor, no snapshots needed)
-#   w3, w4 = search only (read directly from distributed Hazelcast partitions with near-zero freshness lag)
-# Run from this folder:  docker compose up --build
 x-worker: &worker
   build:
     context: ../../..

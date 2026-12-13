@@ -123,7 +123,6 @@ class SnapshotSyncServiceTest {
 
     @Test
     void rejectsNonSqlitePayloadWhenSha256UnavailableAndPreservesActiveIndex() throws Exception {
-        // Arrange
         Path targetDb = tempDir.resolve("protected.db");
         SqliteStore targetStore = new SqliteStore(targetDb.toString());
         targetStore.saveBookIndex(new BookMetadata(1, "Protected Book", "Author", "en", 2020),
@@ -145,10 +144,8 @@ class SnapshotSyncServiceTest {
             String urlTemplate = "http://127.0.0.1:" + server.getAddress().getPort() + "/internal/snapshot/%d";
             SnapshotSyncService sync = new SnapshotSyncService(targetStore, targetReader, urlTemplate);
 
-            // Act
             boolean applied = sync.syncToVersion(2L);
 
-            // Assert
             assertFalse(applied, "non-SQLite payload must be rejected before touching local store");
             assertEquals(1L, targetReader.servedVersion());
             assertEquals(1, targetReader.search("anchor", null, null, null, 0, 10).total());
@@ -160,7 +157,6 @@ class SnapshotSyncServiceTest {
 
     @Test
     void doesNotDowngradeLocalStoreWhenServedVersionAdvancesMidDownload() throws Exception {
-        // Arrange: prepare v5 snapshot on remote publisher
         Path v5SourcePath = tempDir.resolve("v5-source.db");
         SqliteStore v5Source = new SqliteStore(v5SourcePath.toString());
         v5Source.saveBookIndex(new BookMetadata(50, "Stale V5 Book", "Old", "en", 2010),
@@ -178,7 +174,6 @@ class SnapshotSyncServiceTest {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/internal/snapshot/5", exchange -> {
             try {
-                // Simulate local hybrid IndexRebuilder publishing v6 while v5 HTTP download is in flight
                 localStore.saveBookIndex(new BookMetadata(60, "Fresh V6 Book", "New", "en", 2025),
                         Map.of("freshvsix", List.of(1)));
                 localReader.reloadPool();
@@ -200,10 +195,8 @@ class SnapshotSyncServiceTest {
                     v -> new SnapshotSyncService.Announcement(url, v5Sha, v5Bytes.length),
                     Duration.ofSeconds(5));
 
-            // Act
             boolean applied = sync.syncToVersion(5L);
 
-            // Assert
             assertFalse(applied, "stale v5 snapshot must not overwrite newer local v6");
             assertEquals(6L, localReader.servedVersion());
             assertEquals(1, localReader.search("freshvsix", null, null, null, 0, 10).total());

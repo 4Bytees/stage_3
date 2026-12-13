@@ -139,7 +139,6 @@ public final class SnapshotSyncService {
                 Files.deleteIfExists(tmp);
                 SqliteStore.deleteDatabaseFiles(tmp.toString());
             } catch (Exception ignored) {
-                // best-effort cleanup
             }
         }
     }

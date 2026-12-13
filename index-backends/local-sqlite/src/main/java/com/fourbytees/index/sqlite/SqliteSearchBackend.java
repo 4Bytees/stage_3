@@ -162,7 +162,6 @@ public class SqliteSearchBackend implements SearchBackend, AutoCloseable {
         try {
             conn.close();
         } catch (SQLException ignored) {
-            // already closed or broken
         }
     }
 
@@ -202,7 +201,6 @@ public class SqliteSearchBackend implements SearchBackend, AutoCloseable {
             try {
                 conn.close();
             } catch (SQLException ignored) {
-                // closing partially initialized connection
             }
             throw e;
         }
@@ -282,7 +280,6 @@ public class SqliteSearchBackend implements SearchBackend, AutoCloseable {
                 }
             }
             if (books.isEmpty() && (safeOffset > 0 || safeLimit == 0)) {
-                // Empty page (past the end or limit == 0): still report exact global match count.
                 try (PreparedStatement ps = conn.prepareStatement(COUNT_SQL)) {
                     bindFilters(ps, term.get(), authorNeedle, lang, yearFilter);
                     try (ResultSet rs = ps.executeQuery()) {

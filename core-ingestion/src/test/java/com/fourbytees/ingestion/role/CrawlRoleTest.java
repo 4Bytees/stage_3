@@ -142,13 +142,11 @@ public class CrawlRoleTest {
 
     @Test
     void clampsNonPositiveIntervalsWithoutKillingCrawlerThreads() throws Exception {
-        // Arrange
         OutboxService outbox = new OutboxService(documents, coord.<Integer, String>map(SystemConstants.MAP_BOOK_STATE),
                 coord.keyedLock(SystemConstants.LOCKS_PUBLISH), (q, p, persistent) -> events.add(p));
         CrawlRole clampedRole = new CrawlRole(identity, queue, id -> source.fetch(id), documents, outbox, ledger, 1, -5L, -10L);
         queue.enqueue(55);
 
-        // Act
         clampedRole.start();
         try {
             long deadline = System.currentTimeMillis() + 3_000L;
@@ -159,7 +157,6 @@ public class CrawlRoleTest {
             clampedRole.stop();
         }
 
-        // Assert
         assertTrue(documents.exists(55));
         assertEquals(0, queue.backlog());
     }

@@ -147,10 +147,8 @@ public class CrawlTaskQueueTest {
 
     @Test
     void rejectsInvalidConstructorParametersFailFast() {
-        // Arrange
         InMemoryStore<Integer, CrawlTask> store = new InMemoryStore<>();
 
-        // Act & Assert
         assertThrows(NullPointerException.class, () -> new CrawlTaskQueue(null, 1_000L, 3));
         assertThrows(IllegalArgumentException.class, () -> new CrawlTaskQueue(store, 0L, 3));
         assertThrows(IllegalArgumentException.class, () -> new CrawlTaskQueue(store, -500L, 3));

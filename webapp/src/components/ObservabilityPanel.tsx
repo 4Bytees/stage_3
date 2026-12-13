@@ -59,7 +59,6 @@ export function ObservabilityPanel({
 
   return (
     <aside className="space-y-4">
-      {/* Live Gateway & Routing Controls */}
       <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/75">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -135,7 +134,6 @@ export function ObservabilityPanel({
           </button>
         </div>
 
-        {/* Last / Selected Request Headers */}
         <div className="mt-4">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -193,7 +191,6 @@ export function ObservabilityPanel({
         </div>
       </section>
 
-      {/* Worker Distribution */}
       <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/75">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -242,7 +239,6 @@ export function ObservabilityPanel({
         )}
       </section>
 
-      {/* Rolling Request Timeline */}
       <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/75">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">

@@ -61,7 +61,6 @@ public final class SqliteSnapshotBootstrapper implements SnapshotSupport {
                 publicBaseUrl + "/internal/snapshot/" + version + "|" + sha + "|" + snapshotStore.size(version));
         indexMeta.put(SystemConstants.SNAPSHOT_PUBLISHED_AT_PREFIX + version, String.valueOf(publishedAtMs));
         indexMeta.put(SystemConstants.INDEX_SNAPSHOT_VERSION_KEY, String.valueOf(version));
-        // This node's file is exactly that snapshot, so it already serves version N.
         reader.markServedVersion(version);
     }
 
@@ -101,7 +100,6 @@ public final class SqliteSnapshotBootstrapper implements SnapshotSupport {
                         }
                         log.info("FRESHNESS version={} node={} ms={}", target, nodeId, freshness);
                     } catch (NumberFormatException ignored) {
-                        // ignore malformed timestamp
                     }
                 }
             }

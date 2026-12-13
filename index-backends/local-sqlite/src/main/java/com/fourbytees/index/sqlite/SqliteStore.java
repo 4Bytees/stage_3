@@ -193,7 +193,6 @@ public class SqliteStore {
                 try {
                     stmt.execute("DETACH DATABASE replacement");
                 } catch (SQLException ignored) {
-                    // closing the connection detaches anyway
                 }
             }
             stmt.execute("PRAGMA wal_checkpoint(PASSIVE);");

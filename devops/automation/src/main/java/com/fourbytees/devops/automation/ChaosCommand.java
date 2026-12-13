@@ -129,7 +129,6 @@ public final class ChaosCommand {
         double unavailableDurationSec = 0.0;
         double recoveryDurationSec = 0.0;
 
-        // Wait for Nginx/Consul gateway convergence before warm-up so cold-start 502s do not skew baseline
         http.waitForGatewaySearch(gatewayUrl, "commonterm", Duration.ofSeconds(20), 1_000L);
 
         try (ResourceSampler sampler = new ResourceSampler(
@@ -193,7 +192,6 @@ public final class ChaosCommand {
             obsSnapshot = new ArrayList<>(observations);
         }
 
-        // Post-recovery integrity reconciliation checking /ingest/status/{id} + /search
         List<Map<String, Object>> integrityRows = reconcileIntegrity(
                 http, gatewayUrl, ingestUrl, attemptedIds, ingestedIds, indexedIds);
         List<Map<String, Object>> availabilityRows = summarizeAvailability(

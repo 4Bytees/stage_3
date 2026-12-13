@@ -57,18 +57,15 @@ class WorkerConsulLifecycleTest {
                     id -> new BookSource.Fetched("", ""), 150L);
             app.start();
 
-            // Worker started as [crawl, index] must NOT register in Consul as search-worker
             assertFalse(app.isConsulRegistered());
             assertTrue(consulCalls.isEmpty(), "non-search startup must not register in Consul, got: " + consulCalls);
 
             HttpClient client = HttpClient.newHttpClient();
-            // Hot-enable search role -> must register immediately in Consul
             HttpResponse<String> enableSearch = putRoles(client, httpPort, "{\"roles\":[\"search\"]}");
             assertEquals(200, enableSearch.statusCode(), enableSearch.body());
             assertTrue(app.isConsulRegistered());
             assertEquals(List.of("PUT /v1/agent/service/register"), consulCalls);
 
-            // Hot-disable search role -> must deregister cleanly from Consul
             HttpResponse<String> disableSearch = putRoles(client, httpPort, "{\"roles\":[\"crawl\",\"index\"]}");
             assertEquals(200, disableSearch.statusCode(), disableSearch.body());
             assertFalse(app.isConsulRegistered());
@@ -77,7 +74,6 @@ class WorkerConsulLifecycleTest {
                     "PUT /v1/agent/service/deregister/worker-toggle-1"
             ), consulCalls);
 
-            // Re-enable search role -> must re-register cleanly in Consul
             HttpResponse<String> reEnableSearch = putRoles(client, httpPort, "{\"roles\":[\"search\"]}");
             assertEquals(200, reEnableSearch.statusCode(), reEnableSearch.body());
             assertTrue(app.isConsulRegistered());
@@ -102,7 +98,6 @@ class WorkerConsulLifecycleTest {
             String path = exchange.getRequestURI().getRawPath();
             if (path.endsWith("/register")) {
                 int attempt = registerAttempts.incrementAndGet();
-                // Fail initial 3 startup retries with 503, then succeed when background reconciler retries
                 int status = attempt <= 3 ? 503 : 200;
                 exchange.sendResponseHeaders(status, -1);
             } else {
@@ -130,7 +125,6 @@ class WorkerConsulLifecycleTest {
                     id -> new BookSource.Fetched("", ""), 150L);
             app.start();
 
-            // publishLoop must start even when Consul failed all initial startup attempts
             assertTrue(app.isPublishLoopActive(), "publishLoop must be active despite initial Consul outage");
 
             long deadline = System.currentTimeMillis() + 5_000L;
@@ -151,7 +145,6 @@ class WorkerConsulLifecycleTest {
 
     @Test
     void workerReRegistersAfterConsulReturns404OnDeregister() throws Exception {
-        // Arrange
         List<String> consulCalls = new CopyOnWriteArrayList<>();
         HttpServer mockConsul = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         mockConsul.createContext("/", exchange -> {
@@ -182,13 +175,11 @@ class WorkerConsulLifecycleTest {
 
             HttpClient client = HttpClient.newHttpClient();
 
-            // Act: disable search while Consul returns 404 on deregister, then re-enable search
             assertEquals(200, putRoles(client, httpPort, "{\"roles\":[\"crawl\"]}").statusCode());
             assertFalse(app.isConsulRegistered(), "404 on deregister must clear consulRegistered state");
 
             assertEquals(200, putRoles(client, httpPort, "{\"roles\":[\"search\"]}").statusCode());
 
-            // Assert
             assertTrue(app.isConsulRegistered(), "worker must re-register cleanly after 404 deregister");
             assertEquals(List.of(
                     "PUT /v1/agent/service/register",

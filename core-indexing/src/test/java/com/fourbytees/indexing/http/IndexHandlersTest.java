@@ -58,27 +58,22 @@ class IndexHandlersTest {
 
         Javalin app = startApp(new IndexHandlers(storageFailOrch, () -> failingStorageWriter, storageFailRebuilder, () -> true));
         try {
-            // Invalid / non-positive book ID -> 400
             HttpResponse<String> zeroId = post(app.port(), "/internal/index/update/0");
             assertEquals(400, zeroId.statusCode(), zeroId.body());
             HttpResponse<String> negativeId = post(app.port(), "/internal/index/update/-3");
             assertEquals(400, negativeId.statusCode(), negativeId.body());
 
-            // Missing doc -> 404
             HttpResponse<String> notFound = post(app.port(), "/internal/index/update/999");
             assertEquals(404, notFound.statusCode(), notFound.body());
 
-            // StorageException on update -> 503 sanitized
             HttpResponse<String> update503 = post(app.port(), "/internal/index/update/10");
             assertEquals(503, update503.statusCode(), update503.body());
             assertFalse(update503.body().contains("sqlite-secret-internal-path"));
 
-            // StorageException on status -> 503 sanitized
             HttpResponse<String> status503 = get(app.port(), "/internal/index/status");
             assertEquals(503, status503.statusCode(), status503.body());
             assertFalse(status503.body().contains("count-secret-internal-path"));
 
-            // StorageException on rebuild -> 503 sanitized
             HttpResponse<String> rebuild503 = post(app.port(), "/internal/index/rebuild");
             assertEquals(503, rebuild503.statusCode(), rebuild503.body());
             assertFalse(rebuild503.body().contains("rebuild-secret-internal-path"));

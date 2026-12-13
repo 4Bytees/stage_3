@@ -87,7 +87,6 @@ class BookDownloadedConsumerTest {
 
     @Test
     void closesDedicatedConnectionWhenSessionCloseThrowsRuntimeAndExitsFastOnShutdown() {
-        // Arrange
         AtomicBoolean connectionClosed = new AtomicBoolean(false);
         AtomicBoolean running = new AtomicBoolean(true);
         IndexingFixture fixture = new IndexingFixture();
@@ -133,12 +132,10 @@ class BookDownloadedConsumerTest {
 
         BookDownloadedConsumer consumer = new BookDownloadedConsumer(fakeJms, fixture.config, handler, running);
 
-        // Act
         long t0 = System.nanoTime();
         consumer.run();
         long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
 
-        // Assert
         assertTrue(connectionClosed.get(), "connection must be closed even if session.close() threw RuntimeException");
         assertTrue(elapsedMs < 500L, "stopped consumer must exit immediately without sleeping reconnect backoff, took " + elapsedMs + "ms");
     }

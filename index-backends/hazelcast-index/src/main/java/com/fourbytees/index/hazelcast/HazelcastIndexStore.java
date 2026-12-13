@@ -34,7 +34,6 @@ public final class HazelcastIndexStore {
         this.controlMap.putIfAbsent(KEY_ACTIVE_GEN, 0L);
         this.controlMap.putIfAbsent(KEY_GEN_SEQ, 0L);
         this.controlMap.putIfAbsent(KEY_REBUILD_EPOCH, 0L);
-        // Warm up active generation maps so partition assignment is initialized immediately on startup.
         long gen = activeGeneration();
         postingsMap(gen).getLocalMapStats();
         booksMap(gen).getLocalMapStats();

@@ -34,7 +34,7 @@ public class LocalSqliteBackendFactory implements IndexBackendFactory {
         String snapshotDir = Env.get("SNAPSHOT_DIR", defaultSnapshotDir(path));
         String snapshotUrlTemplate = Env.get("SNAPSHOT_URL_TEMPLATE", "");
 
-        SqliteStore store = new SqliteStore(path);       // creates the schema; readers need the file to exist
+        SqliteStore store = new SqliteStore(path);
         SqliteIndexWriter writer = new SqliteIndexWriter(store);
         SqliteSearchBackend reader = new SqliteSearchBackend(path, pool);
         SnapshotStore snapshotStore = new SnapshotStore(snapshotDir);

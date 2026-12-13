@@ -129,7 +129,6 @@ export function useSearch(onTrace?: (meta: WorkerResponseMeta) => void): UseSear
       });
   }, []);
 
-  // Automatically run if URL already contains ?q=...
   useEffect(() => {
     if (paramsRef.current.q.trim()) {
       runFetch(paramsRef.current);

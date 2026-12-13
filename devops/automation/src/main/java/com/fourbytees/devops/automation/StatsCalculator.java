@@ -8,9 +8,8 @@ import java.util.List;
  * Statistical aggregations for benchmark windows and multi-repetition confidence intervals (95% CI).
  */
 public final class StatsCalculator {
-    // Two-tailed Student-t critical values at alpha = 0.05 (95% CI) for degrees of freedom 1..30.
     private static final double[] T_CRIT_95 = {
-            Double.NaN, // df=0
+            Double.NaN,
             12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
             2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
             2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042

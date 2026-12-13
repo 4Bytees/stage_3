@@ -39,7 +39,6 @@ export function computeWorkerDistribution(traces: WorkerResponseMeta[]): WorkerD
     if (existing) {
       existing.count += 1;
       existing.totalLatency += trace.latencyMs;
-      // traces is newest-first ([latest, ..., oldest]): preserve the newest non-null servedVersion
       if (existing.lastServedVersion === null && trace.servedVersion !== null) {
         existing.lastServedVersion = trace.servedVersion;
       }
@@ -143,7 +142,6 @@ export function useLiveProbe(intervalMs = 3_000): UseLiveProbeReturn {
     [recordTrace]
   );
 
-  // Initial gateway liveness check on mount
   useEffect(() => {
     mountedRef.current = true;
     fetchGatewayHealth()
@@ -151,14 +149,12 @@ export function useLiveProbe(intervalMs = 3_000): UseLiveProbeReturn {
         if (mountedRef.current) setGatewayHealth(health);
       })
       .catch(() => {
-        // handled inside fetchGatewayHealth
       });
     return () => {
       mountedRef.current = false;
     };
   }, []);
 
-  // Optional live polling loop (e.g. during failover / chaos live demo)
   useEffect(() => {
     if (!polling) return;
     void probeOnce();

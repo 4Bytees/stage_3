@@ -87,7 +87,6 @@ class HazelcastWorkerHttpTest {
         WorkerApp app1 = null;
         WorkerApp app2 = null;
         try {
-            // w1 = crawl+index, w2 = search only (same topology as deploy/local/design-b)
             WorkerConfig cfg1 = new WorkerConfig(httpPort1, Set.of("crawl", "index"), "hazelcast", "hazelcast",
                     "./target/dl1", "vm://noop", 60_000, 3, true, true, 0L,
                     "worker-w1", "node-host-1", false, "localhost", 8500, "127.0.0.1", httpPort1);
@@ -119,7 +118,6 @@ class HazelcastWorkerHttpTest {
             assertEquals("worker-w1", ingestList.headers().firstValue("X-Worker-Id").orElseThrow());
             assertEquals("node-host-1", ingestList.headers().firstValue("X-Node-Host").orElseThrow());
 
-            // Put document in shared Hazelcast DocumentStore and index via w1 HTTP endpoint
             app1.documents().saveIfAbsent(
                     2701,
                     "Title: Moby Dick\nAuthor: Herman Melville\nLanguage: English\nRelease Date: 1851\n",
@@ -140,7 +138,6 @@ class HazelcastWorkerHttpTest {
                     .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
             assertEquals(404, missingBookUpdate.statusCode(), missingBookUpdate.body());
 
-            // Immediately query search-only node w2: /ready, /whoami, /search, /books/2701, /search/filters, /internal/index/partitions
             HttpResponse<String> readyResp = client.send(HttpRequest.newBuilder()
                     .uri(URI.create("http://127.0.0.1:" + httpPort2 + "/ready")).GET().build(),
                     HttpResponse.BodyHandlers.ofString());
@@ -164,7 +161,6 @@ class HazelcastWorkerHttpTest {
             assertEquals("1", searchResp.headers().firstValue("X-Served-Version").orElseThrow());
             Map<String, Object> searchJson = gson.fromJson(searchResp.body(), Map.class);
             assertEquals(1.0, ((Number) searchJson.get("total")).doubleValue());
-            // Public /search contract must remain clean (no internal partition/diagnostics fields leaked)
             assertEquals(Set.of("query", "filters", "total", "offset", "limit", "results"), searchJson.keySet());
 
             HttpResponse<String> emptySearchResp = client.send(HttpRequest.newBuilder()
@@ -229,7 +225,6 @@ class HazelcastWorkerHttpTest {
             assertEquals(1.0, ((Number) diagJson.get("booksIndexed")).doubleValue());
             assertNotNull(diagJson.get("partitionsByMember"));
 
-            // Trigger /internal/index/rebuild on w1 and verify w2 still serves cleanly right after generation swap
             HttpResponse<String> rebuildResp = client.send(HttpRequest.newBuilder()
                     .uri(URI.create("http://127.0.0.1:" + httpPort1 + "/internal/index/rebuild"))
                     .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
@@ -241,7 +236,6 @@ class HazelcastWorkerHttpTest {
             Map<String, Object> postRebuildJson = gson.fromJson(postRebuildSearch.body(), Map.class);
             assertEquals(1.0, ((Number) postRebuildJson.get("total")).doubleValue());
 
-            // Shutting down hz2 while Javalin on w2 is still up must flip /ready to HTTP 503 cleanly (no 500!)
             hz2.shutdown();
             HttpResponse<String> notReadyResp = client.send(HttpRequest.newBuilder()
                     .uri(URI.create("http://127.0.0.1:" + httpPort2 + "/ready")).GET().build(),

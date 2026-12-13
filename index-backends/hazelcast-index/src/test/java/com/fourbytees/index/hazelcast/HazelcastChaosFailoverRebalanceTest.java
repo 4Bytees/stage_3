@@ -33,7 +33,6 @@ class HazelcastChaosFailoverRebalanceTest {
             int bookCount = 25;
             for (int id = 1; id <= bookCount; id++) {
                 StringBuilder body = new StringBuilder();
-                // Common term with distinct frequency per book + 20 book-specific terms to touch all 271 partitions
                 for (int c = 0; c < id; c++) {
                     body.append("resilience ");
                 }
@@ -50,7 +49,6 @@ class HazelcastChaosFailoverRebalanceTest {
                 cluster.coordinations.get(0).indexVersion().increment();
             }
 
-            // Ensure cluster is completely idle and partition-safe before killing a member
             awaitHealthy(reader1, reader2, 10_000L);
 
             int baselineTerms = store1.termsCount();
@@ -69,10 +67,8 @@ class HazelcastChaosFailoverRebalanceTest {
 
             long migrationsBeforeCrash = diag1.migrationCount();
 
-            // Abruptly crash node-3 (simulates SIGKILL / power loss, forcing backup promotion & partition rebalance)
             cluster.instances.get(2).getLifecycleService().terminate();
 
-            // Wait for cluster membership to drop to 2 and rebalance to finish cleanly
             long deadline = System.currentTimeMillis() + 20_000L;
             while (System.currentTimeMillis() < deadline) {
                 boolean twoMembers = cluster.instances.get(0).getCluster().getMembers().size() == 2
@@ -86,12 +82,10 @@ class HazelcastChaosFailoverRebalanceTest {
                 Thread.sleep(100L);
             }
 
-            // 1. Cluster stabilized on the 2 surviving nodes with readiness restored
             assertEquals(2, cluster.instances.get(0).getCluster().getMembers().size());
             assertTrue(reader1.isHealthy(), "node-1 readiness must recover after rebalance");
             assertTrue(reader2.isHealthy(), "node-2 readiness must recover after rebalance");
 
-            // 2. MigrationListener recorded the rebalance and PartitionLostListener recorded 0 lost partitions
             assertTrue(diag1.migrationCount() > migrationsBeforeCrash,
                     "MigrationListener must record rebalance cycle after node crash");
             assertTrue(diag1.migratedReplicasCount() > 0,
@@ -102,7 +96,6 @@ class HazelcastChaosFailoverRebalanceTest {
             assertEquals(0L, diag1.criticalPartitionLostCount());
             assertTrue(diag1.backupPromotionsCount() > 0, "backup replicas of crashed node-3 must be promoted cleanly");
 
-            // 3. All 271 primary partitions are now owned by node-1 and node-2
             Map<String, Integer> distAfter = diag1.primaryPartitionsByMember();
             assertEquals(2, distAfter.size());
             assertTrue(distAfter.getOrDefault("node-1", 0) > 0);
@@ -110,7 +103,6 @@ class HazelcastChaosFailoverRebalanceTest {
             assertEquals(diag1.checkReadiness().totalPartitions(),
                     distAfter.get("node-1") + distAfter.get("node-2"));
 
-            // 4. Zero data loss across books, terms, facets, and search rankings on BOTH surviving nodes
             assertEquals(bookCount, writer1.indexedBooksCount());
             assertEquals(baselineTerms, store1.termsCount());
 

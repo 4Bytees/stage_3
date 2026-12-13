@@ -30,19 +30,16 @@ class HazelcastMultiNodeClusterTest {
             HazelcastIndexDiagnostics diag1 = cluster.diagnostics(0);
             HazelcastIndexDiagnostics diag2 = cluster.diagnostics(1);
 
-            // Verify backupCount=1 and CP subsystem is disabled (0)
             String postingsMapName = cluster.store(0).postingsMap(cluster.store(0).activeGeneration()).getName();
             MapConfig resolvedConfig = cluster.instances.get(0).getConfig().findMapConfig(postingsMapName);
             assertEquals(1, resolvedConfig.getBackupCount());
             assertEquals(0, resolvedConfig.getAsyncBackupCount());
             assertEquals(0, cluster.instances.get(0).getConfig().getCPSubsystemConfig().getCPMemberCount());
 
-            // All 3 nodes must report healthy and ready
             assertTrue(reader1.isHealthy());
             assertTrue(reader2.isHealthy());
             assertTrue(reader3.isHealthy());
 
-            // Primary partitions must be spread across all 3 members and sum to totalPartitions (271)
             Map<String, Integer> dist = diag1.primaryPartitionsByMember();
             assertEquals(3, dist.size());
             int sum = 0;
@@ -53,7 +50,6 @@ class HazelcastMultiNodeClusterTest {
             }
             assertEquals(diag1.checkReadiness().totalPartitions(), sum);
 
-            // Index a rich vocabulary book on node-1 and verify mutations execute across all 3 partition owners
             StringBuilder vocab = new StringBuilder();
             for (int w = 0; w < 180; w++) {
                 vocab.append(HazelcastTestCluster.alphaToken("termalpha", w)).append(' ');
@@ -67,7 +63,6 @@ class HazelcastMultiNodeClusterTest {
             assertEquals(3, mutation.mutationsByOwnerNode().size(),
                     "180 distinct terms should execute EntryProcessor mutations across all 3 cluster members");
 
-            // Immediate visibility (zero snapshot lag) on nodes 2 and 3
             assertEquals(version, reader2.servedVersion());
             assertEquals(version, reader3.servedVersion());
             assertTrue(reader2.getBookById(1342).isPresent());
@@ -84,7 +79,6 @@ class HazelcastMultiNodeClusterTest {
                 assertEquals(1, r3.total());
             }
 
-            // Across 90 distinct terms in a 3-node cluster, both localReads and remoteReads MUST be > 0
             assertTrue(diag2.remoteReads() > 0, "node-2 must record remote partition reads");
             assertTrue(diag2.localReads() > 0, "node-2 must record local partition reads");
             assertEquals(90L, diag2.localReads() + diag2.remoteReads());
@@ -99,8 +93,6 @@ class HazelcastMultiNodeClusterTest {
             assertEquals(1L, snap.get("indexVersion"));
             assertEquals(0L, snap.get("partitionLostCount"));
 
-            // Because minClusterMembers=3 was configured for this test, shutting down node-3 drops cluster size to 2
-            // -> readiness on surviving nodes must reflect minClusterMembers violation immediately (503 equivalent)
             cluster.instances.get(2).shutdown();
             assertFalse(reader3.isHealthy(), "stopped member must report unhealthy");
             assertThrows(StorageException.class, reader3::servedVersion,

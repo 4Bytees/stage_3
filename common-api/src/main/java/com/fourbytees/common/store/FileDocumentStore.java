@@ -91,7 +91,6 @@ public class FileDocumentStore implements DocumentStore {
                             int id = Integer.parseInt(raw);
                             if (id > 0) ids.add(id);
                         } catch (NumberFormatException ignored) {
-                            // Ignore stray non-book .done files in the directory tree
                         }
                     });
         } catch (IOException e) {

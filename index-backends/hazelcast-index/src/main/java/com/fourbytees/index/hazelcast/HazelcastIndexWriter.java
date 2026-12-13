@@ -249,7 +249,6 @@ public final class HazelcastIndexWriter implements IndexWriter, AutoCloseable {
             StoredBook previousBook = booksMap.get(bookId);
             Set<String> previousTerms = bookTermsMap.get(bookId);
 
-            // Record union of old and new terms first so any mid-flight failure never leaves untracked orphan postings.
             Set<String> trackedTerms = new HashSet<>(newTermFreqs.keySet());
             if (previousTerms != null) {
                 trackedTerms.addAll(previousTerms);
@@ -281,8 +280,6 @@ public final class HazelcastIndexWriter implements IndexWriter, AutoCloseable {
                 bookTermsMap.set(bookId, new HashSet<>(newTermFreqs.keySet()));
             }
 
-            // Commit facet deltas and booksMap metadata together at the end: if any earlier posting mutation failed,
-            // previousBook stays untouched in booksMap so retries remain 100% idempotent with zero facet refcount drift.
             StoredBook newStoredBook = StoredBook.fromMetadata(meta);
             applyFacetsWithRollback(languagesMap, yearsMap, previousBook, meta,
                     () -> booksMap.set(bookId, newStoredBook));
@@ -445,7 +442,6 @@ public final class HazelcastIndexWriter implements IndexWriter, AutoCloseable {
         try {
             undo.run();
         } catch (RuntimeException ignored) {
-            // Best-effort facet rollback
         }
     }
 

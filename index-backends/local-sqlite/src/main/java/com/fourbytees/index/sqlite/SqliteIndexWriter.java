@@ -48,7 +48,6 @@ public class SqliteIndexWriter implements IndexWriter {
                 try {
                     SqliteStore.deleteDatabaseFiles(tmp);
                 } catch (RuntimeException ignored) {
-                    // leftover temp file is harmless
                 }
             }
         };

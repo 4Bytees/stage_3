@@ -77,7 +77,6 @@ export function HeaderBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          {/* Quick direct book lookup (GET /books/{id}) */}
           <form onSubmit={handleLookup} className="relative flex items-center" aria-label="Lookup book by ID">
             <Hash className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400" />
             <input
@@ -108,7 +107,6 @@ export function HeaderBar({
             )}
           </form>
 
-          {/* Live gateway liveness indicator */}
           <div
             className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300 md:flex"
             title="Live Nginx gateway health (GET /gateway/health)"

@@ -137,8 +137,6 @@ public class IndexRebuilder {
                     session.commit();
                     committed = true;
                     session = null;
-                    // Design A: the snapshot file must exist BEFORE the version becomes visible.
-                    // writerLock is held, so nobody else can bump the counter in between.
                     if (snapshotPublisher != null && indexDbPath != null) {
                         long next = indexVersion.current() + 1;
                         snapshotPublisher.onVersionPublished(next, indexDbPath, System.currentTimeMillis());

@@ -61,7 +61,6 @@ export function SearchWorkspace() {
         />
 
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left column: Faceted Filters */}
           <div className="lg:col-span-3">
             <FilterPanel
               params={search.params}
@@ -75,7 +74,6 @@ export function SearchWorkspace() {
             />
           </div>
 
-          {/* Center column: Search Results & Pagination */}
           <div className="space-y-4 lg:col-span-6">
             {search.error && <ErrorBanner error={search.error} onRetry={search.retry} />}
 
@@ -100,7 +98,6 @@ export function SearchWorkspace() {
             )}
           </div>
 
-          {/* Right column: Distributed Observability & Live Routing */}
           <div className="lg:col-span-3">
             <ObservabilityPanel
               gatewayHealth={liveProbe.gatewayHealth}

@@ -47,7 +47,6 @@ final class SearchLoadRunner {
                 .map(q -> baseUrl + "/search?q=" + DevopsHttp.encodeParam(q))
                 .toList();
 
-        // Concurrent time-based warm-up across all worker threads (warms JIT, pools, and Nginx upstreams)
         int warmupRequests = 0;
         int warmupErrors = 0;
         if (warmupSeconds > 0) {

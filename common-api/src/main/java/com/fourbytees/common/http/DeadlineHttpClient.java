@@ -159,7 +159,6 @@ public final class DeadlineHttpClient {
             try {
                 in.close();
             } catch (IOException ignored) {
-                // best-effort close on timeout/error
             }
         }
     }
@@ -168,7 +167,6 @@ public final class DeadlineHttpClient {
         try {
             Files.deleteIfExists(path);
         } catch (IOException ignored) {
-            // best-effort cleanup
         }
     }
 

@@ -153,7 +153,6 @@ public final class VerifyWorkersAndRolesCommand {
         Map<String, String> headers = new LinkedHashMap<>();
         headers.put("X-Request-Id", reqId);
         if ("search".equals(task)) {
-            // Ensure search evidence is recorded in /internal/ledger/matrix even when TRACE_SEARCH=false in cluster profiles
             headers.put("X-Trace", "1");
         }
         DevopsHttp.Response resp = http.request(method, baseUrl + path, payload,

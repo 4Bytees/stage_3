@@ -62,7 +62,6 @@ describe('API client & header telemetry contract', () => {
   it('parses HTTP 200 SearchResponseDto and classifies 400, 404, 502, and 503 errors', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch');
 
-    // 200 OK
     fetchMock.mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -98,7 +97,6 @@ describe('API client & header telemetry contract', () => {
     expect(ok.data.results[0]?.book_id).toBe(2701);
     expect(ok.meta.workerId).toBe('worker-w3');
 
-    // 502 Bad Gateway (HTML from Nginx when 0 ready search workers)
     fetchMock.mockResolvedValueOnce(
       new Response('<html>502 Bad Gateway</html>', {
         status: 502,
@@ -112,7 +110,6 @@ describe('API client & header telemetry contract', () => {
       status: 502,
     });
 
-    // 503 Service Unavailable (sanitized ApiErrors JSON)
     fetchMock.mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -136,7 +133,6 @@ describe('API client & header telemetry contract', () => {
       detail: 'Storage backend is temporarily unavailable.',
     });
 
-    // 404 Not Found on /books/999999
     fetchMock.mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -163,7 +159,6 @@ describe('API client & header telemetry contract', () => {
   });
 
   it('computes worker routing distribution keeping newest X-Served-Version from newest-first traces', () => {
-    // traces buffer is newest-first ([latest, ..., oldest]) as produced by recordTrace
     const dist = computeWorkerDistribution([
       {
         endpoint: '/search?q=love',
@@ -222,7 +217,6 @@ describe('API client & header telemetry contract', () => {
     let resolveSlowHealth: ((res: Response) => void) | null = null;
     const fetchMock = vi.spyOn(globalThis, 'fetch');
 
-    // Initial mount health check resolves immediately
     fetchMock.mockResolvedValueOnce(new Response('ok\n', { status: 200 }));
 
     const { result, unmount } = renderHook(() => useLiveProbe(3_000));
@@ -230,7 +224,6 @@ describe('API client & header telemetry contract', () => {
       await Promise.resolve();
     });
 
-    // Next probeOnce() hangs on /api/gateway/health until released
     fetchMock.mockImplementationOnce(
       () =>
         new Promise<Response>((resolve) => {
@@ -246,21 +239,17 @@ describe('API client & header telemetry contract', () => {
 
     await act(async () => {
       const p1 = result.current.probeOnce();
-      // Trigger overlapping second call while first is still in flight — must be skipped by inFlightRef
       const p2 = result.current.probeOnce();
-      // Only 1 initial mount call + 1 slow health call should have fired (NOT 2 overlapping probes)
       expect(fetchMock).toHaveBeenCalledTimes(2);
       resolveSlowHealth!(new Response('ok\n', { status: 200 }));
       await Promise.all([p1, p2]);
     });
 
-    // Initial mount (1) + probeOnce health (1) + probeOnce filters (1) = 3 total calls
     expect(fetchMock).toHaveBeenCalledTimes(3);
     unmount();
   });
 
   it('prevents overlapping concurrent runLoadBalanceBurst() executions while a burst is in flight', async () => {
-    // Arrange
     let resolveFirstSearch: ((res: Response) => void) | null = null;
     const fetchMock = vi.spyOn(globalThis, 'fetch');
     fetchMock.mockResolvedValueOnce(new Response('ok\n', { status: 200 }));
@@ -291,7 +280,6 @@ describe('API client & header telemetry contract', () => {
     );
     fetchMock.mockResolvedValueOnce(new Response(searchPayload, { status: 200, headers }));
 
-    // Act & Assert
     await act(async () => {
       const p1 = result.current.runLoadBalanceBurst('love', 2);
       const p2 = result.current.runLoadBalanceBurst('love', 2);
@@ -305,7 +293,6 @@ describe('API client & header telemetry contract', () => {
   });
 
   it('classifies invalid JSON on HTTP 200 as server_error while preserving response metadata', async () => {
-    // Arrange
     const fetchMock = vi.spyOn(globalThis, 'fetch');
     fetchMock.mockResolvedValueOnce(
       new Response('<html>unexpected html</html>', {
@@ -318,7 +305,6 @@ describe('API client & header telemetry contract', () => {
       })
     );
 
-    // Act
     let caught: unknown;
     try {
       await searchBooks({ q: 'love', author: '', language: '', year: '', offset: 0, limit: 10 });
@@ -326,7 +312,6 @@ describe('API client & header telemetry contract', () => {
       caught = err;
     }
 
-    // Assert
     expect(caught).toBeInstanceOf(SearchApiError);
     const apiErr = caught as SearchApiError;
     expect(apiErr.kind).toBe('server_error');
@@ -335,7 +320,6 @@ describe('API client & header telemetry contract', () => {
   });
 
   it('recognizes cross-realm AbortError on caller cancellation without misclassifying as network_error', async () => {
-    // Arrange
     const controller = new AbortController();
     const crossRealmAbort = Object.assign(new Error('Aborted'), { name: 'AbortError' });
     const fetchMock = vi.spyOn(globalThis, 'fetch');
@@ -344,7 +328,6 @@ describe('API client & header telemetry contract', () => {
       return Promise.reject(crossRealmAbort);
     });
 
-    // Act
     let caught: unknown;
     try {
       await searchBooks(
@@ -355,16 +338,13 @@ describe('API client & header telemetry contract', () => {
       caught = err;
     }
 
-    // Assert
     expect(caught).toBe(crossRealmAbort);
     expect(caught).not.toBeInstanceOf(SearchApiError);
   });
 
   it('rejects non-positive or non-integer book IDs in fetchBookById without calling fetch', async () => {
-    // Arrange
     const fetchMock = vi.spyOn(globalThis, 'fetch');
 
-    // Act & Assert
     await expect(fetchBookById(0)).rejects.toThrow();
     await expect(fetchBookById(-5)).rejects.toThrow();
     await expect(fetchBookById(1.5)).rejects.toThrow();

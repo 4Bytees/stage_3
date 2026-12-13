@@ -248,7 +248,6 @@ public final class WorkerApp {
                 if (coordination.indexVersion().current() <= snapshotSupport.publishedSnapshotVersion()) return;
                 rebuilder.rebuild();
             } catch (IndexRebuilder.RebuildInProgressException e) {
-                // another node is publishing: fine
             } catch (Exception e) {
                 if (!stopped) {
                     log.warn("Automatic snapshot publication failed: {}", e.toString());

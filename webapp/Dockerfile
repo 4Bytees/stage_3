@@ -1,4 +1,3 @@
-# Build from repository root: docker build -f webapp/Dockerfile -t 4bytees/webapp .
 FROM node:20-alpine AS build
 WORKDIR /app
 COPY webapp/package.json webapp/package-lock.json* ./

@@ -163,7 +163,6 @@ public final class BenchmarkCommand {
                 tierRow.put("index_size_mb", statusAfterTier.sizeMb());
                 ingestionRows.add(tierRow);
 
-                // Fixed-size incremental batch at current index size (Priority 1)
                 List<Integer> incIds = range(incrementalCursor, incrementalCursor + incrementalBatchSize);
                 incrementalCursor += incrementalBatchSize;
                 IndexStatusSnapshot statusBeforeInc = fetchIndexStatus(http, indexUrl);
@@ -197,7 +196,6 @@ public final class BenchmarkCommand {
                 indexedSoFar = targetSize;
             }
 
-            // Clean per-document freshness probes (measured individually from index commit to /search visibility)
             sampler.setPhase("freshness");
             for (int p = 0; p < freshnessProbes; p++) {
                 int probeId = freshnessCursor++;
@@ -223,13 +221,10 @@ public final class BenchmarkCommand {
                 totalBooksInIndex++;
             }
 
-            // Ensure Nginx/Consul gateway has converged before equivalence verification & timed search windows
             http.waitForGatewaySearch(gatewayUrl, searchQueries.get(0), Duration.ofSeconds(20), 1_000L);
 
-            // Wait until every search replica behind Nginx round-robin serves the latest probed book
             waitForAllSearchReplicas(http, gatewayUrl, freshnessCursor - 1, 8, freshnessTimeoutSeconds);
 
-            // Verify search equivalence across all benchmark queries before timed load windows (Priority 2)
             EquivalenceVerification verification = verifySearchEquivalence(
                     http, gatewayUrl, searchQueries, bookIdStart, freshnessCursor - 1);
             equivalenceCheck = verification.summary();
@@ -243,7 +238,6 @@ public final class BenchmarkCommand {
             expectedQueryResults.put("vocab_size", vocabSize);
             expectedQueryResults.put("queries", verification.queryResults());
 
-            // Sustained search windows with concurrent warm-up & repetitions (Priority 3)
             for (int concurrency : concurrencies) {
                 sampler.setPhase("search_c" + concurrency);
                 for (int rep = 1; rep <= repetitions; rep++) {
@@ -525,7 +519,6 @@ public final class BenchmarkCommand {
                     try {
                         ids.add(Integer.parseInt(String.valueOf(id).trim()));
                     } catch (NumberFormatException ignored) {
-                        // Ignore non-numeric IDs
                     }
                 }
             }

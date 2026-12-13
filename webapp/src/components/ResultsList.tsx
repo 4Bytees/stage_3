@@ -85,7 +85,6 @@ export function ResultsList({
 
   return (
     <div className="space-y-4">
-      {/* Result summary bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
         <div className="flex flex-wrap items-center gap-2">
           <BookOpenCheck className="h-4 w-4 text-indigo-500" />
@@ -137,7 +136,6 @@ export function ResultsList({
         )}
       </div>
 
-      {/* Applied filter chips */}
       {appliedEntries.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
@@ -163,7 +161,6 @@ export function ResultsList({
         </div>
       )}
 
-      {/* Case 1: Empty page past end (offset >= total && total > 0) */}
       {result.results.length === 0 && result.total > 0 && (
         <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-6 text-center">
           <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
@@ -182,7 +179,6 @@ export function ResultsList({
         </div>
       )}
 
-      {/* Case 2: True zero matches */}
       {result.results.length === 0 && result.total === 0 && (
         <div className="rounded-2xl border border-slate-200/90 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900/60">
           <SearchX className="mx-auto h-10 w-10 text-slate-400" />
@@ -197,7 +193,6 @@ export function ResultsList({
         </div>
       )}
 
-      {/* Case 3: Matched books grid */}
       {result.results.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2">
           {result.results.map((book, idx) => (

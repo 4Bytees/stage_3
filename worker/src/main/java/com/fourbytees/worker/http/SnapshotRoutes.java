@@ -59,7 +59,7 @@ final class SnapshotRoutes {
                 throw new IOException("Snapshot path is not a regular file");
             }
             long size = Files.size(file);
-            var stream = Files.newInputStream(file); // Javalin closes the stream after sending it
+            var stream = Files.newInputStream(file);
             ctx.status(200)
                     .contentType("application/octet-stream")
                     .header("Content-Length", String.valueOf(size))

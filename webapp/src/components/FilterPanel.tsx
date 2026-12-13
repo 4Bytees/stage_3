@@ -87,7 +87,6 @@ export function FilterPanel({
       )}
 
       <div className="space-y-4">
-        {/* Author filter */}
         <div>
           <label
             htmlFor="filter-author"
@@ -115,7 +114,6 @@ export function FilterPanel({
           </p>
         </div>
 
-        {/* Language filter */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <label
@@ -145,7 +143,6 @@ export function FilterPanel({
           </select>
         </div>
 
-        {/* Exact Year filter (SearchHandlers accepts 4-digit year 1000..9999) */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <label
@@ -215,7 +212,6 @@ export function FilterPanel({
           )}
         </div>
 
-        {/* Page size (limit 1..100) */}
         <div className="border-t border-slate-200/80 pt-4 dark:border-slate-800">
           <label
             htmlFor="filter-limit"

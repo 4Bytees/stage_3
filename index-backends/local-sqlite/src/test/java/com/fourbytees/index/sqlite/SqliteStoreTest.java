@@ -31,7 +31,6 @@ class SqliteStoreTest {
         SqliteStore primary = new SqliteStore(primaryPath.toString());
         primary.saveBookIndex(new BookMetadata(1, "Old Book", "Author A", "en", 1900),
                 Map.of("alpha", List.of(1, 2)));
-        // Idempotent overwrite of same book
         primary.saveBookIndex(new BookMetadata(1, "Updated Book", "Author A", "en", 1901),
                 Map.of("beta", List.of(3)));
         assertEquals(1, primary.booksCount());
@@ -93,7 +92,6 @@ class SqliteStoreTest {
 
     @Test
     void validatesFailFastInputsAndSkipsEmptyTermPostings() throws Exception {
-        // Arrange
         assertThrows(IllegalArgumentException.class, () -> new SqliteStore("  "));
         Path dbPath = tempDir.resolve("fail-fast.db");
         SqliteStore store = new SqliteStore(dbPath.toString());
@@ -105,11 +103,9 @@ class SqliteStoreTest {
         postings.put("", List.of(1));
         postings.put(null, List.of(2));
 
-        // Act
         store.saveBookIndex(new BookMetadata(7, "Clean Postings", "Author", "en", 2024), postings);
         store.saveBookIndex(new BookMetadata(8, "Null Postings", "Author", "en", 2024), null);
 
-        // Assert
         try (SqliteSearchBackend reader = new SqliteSearchBackend(dbPath.toString(), 1)) {
             assertEquals(1, reader.search("validterm", null, null, null, 0, 10).total());
             assertEquals(0, reader.search("emptyterm", null, null, null, 0, 10).total(),
