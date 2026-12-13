@@ -101,6 +101,7 @@ export function ObservabilityPanel({
             <button
               type="button"
               onClick={onTogglePolling}
+              aria-pressed={polling}
               className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                 polling
                   ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
@@ -213,7 +214,10 @@ export function ObservabilityPanel({
               return (
                 <div key={`${worker.workerId}-${worker.nodeHost}`} className="space-y-1">
                   <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                    <span className="truncate font-semibold text-slate-800 dark:text-slate-100">
+                    <span
+                      title={`${worker.workerId} (${worker.nodeHost})`}
+                      className="truncate font-semibold text-slate-800 dark:text-slate-100"
+                    >
                       {worker.workerId}
                       <span className="ml-1 font-normal text-slate-400">({worker.nodeHost})</span>
                     </span>
@@ -275,6 +279,7 @@ export function ObservabilityPanel({
                   <button
                     type="button"
                     onClick={() => setSelectedIndex(idx)}
+                    aria-pressed={selected}
                     className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left font-mono text-[11px] transition ${
                       selected
                         ? 'border-indigo-500/50 bg-indigo-500/10 text-indigo-900 dark:text-indigo-200'
@@ -291,7 +296,9 @@ export function ObservabilityPanel({
                               : 'bg-amber-500'
                         }`}
                       />
-                      <span className="truncate">{trace.workerId ?? `HTTP ${trace.status}`}</span>
+                      <span title={trace.workerId ?? undefined} className="truncate">
+                        {trace.workerId ?? `HTTP ${trace.status}`}
+                      </span>
                     </span>
                     <span className="shrink-0 text-[10px] text-slate-400">
                       {trace.status} · {trace.latencyMs}ms

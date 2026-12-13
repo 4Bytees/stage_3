@@ -120,7 +120,10 @@ export function ResultsList({
         {meta && (
           <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
             {meta.workerId && (
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <span
+                title={meta.workerId}
+                className="max-w-[14rem] truncate rounded-md bg-slate-100 px-2 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
                 {meta.workerId}
               </span>
             )}

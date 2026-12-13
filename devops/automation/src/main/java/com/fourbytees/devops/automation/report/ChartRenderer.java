@@ -1,6 +1,5 @@
 package com.fourbytees.devops.automation.report;
 
-import org.knowm.xchart.BitmapEncoder;
 import org.knowm.xchart.CategoryChart;
 import org.knowm.xchart.CategoryChartBuilder;
 import org.knowm.xchart.XYChart;
@@ -269,7 +268,6 @@ public final class ChartRenderer {
     }
 
     private static void renderResourceFootprintChart(List<RunLoader.LoadedRun> runs, Path out) throws IOException {
-        // Strictly preserve scaling_configuration so 2n/3n/4n/process-scaling are NEVER mixed together
         Map<ResourceBucketKey, List<Double>> cpuByKey = new LinkedHashMap<>();
         Map<ResourceBucketKey, List<Double>> memByKey = new LinkedHashMap<>();
         for (RunLoader.LoadedRun run : sortedBenchmarkRuns(runs)) {

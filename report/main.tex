@@ -296,7 +296,7 @@ manual file transfers. In Design~A, a newly promoted \texttt{search} worker invo
 SQLite snapshot over HTTP, verify its SHA-256 checksum, and atomically swap it into its local
 read pool before reporting \texttt{/ready} HTTP~200. In Design~B, no local snapshot bootstrap is
 needed: every \texttt{/search} query resolves each normalized term in \textbf{1 TCP hop} to its
-Hazelcast partition owner via $\mathrm{hash}(\text{term}) \bmod 271$ and fetches matching book
+Hazelcast partition owner via $\mathrm{hash}(\mathrm{term}) \bmod 271$ and fetches matching book
 metadata from the partitioned \texttt{books} map (\texttt{backupCount=1}).
 
 \begin{table}[htbp]
@@ -304,7 +304,7 @@ metadata from the partitioned \texttt{books} map (\texttt{backupCount=1}).
 \footnotesize
 \caption{Public Nginx gateway routing, path translation, and access policy (\texttt{deploy/gateway/nginx.conf}).}
 \label{tab:gateway-routing}
-\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
 \toprule
 Public route (\texttt{:7000}) & Internal target (\texttt{:708x}) & Path translation & Access policy\\
 \midrule
@@ -411,6 +411,7 @@ tokenization contract implemented in \texttt{BodyTokenizer.java}: UTF-8 text is 
 postings record \texttt{wordIndex}, which increments on every regex match (including stop words),
 and \texttt{normalizeQueryTerm} trims, lowercases, extracts the first matching word, and rejects
 stop words. Every experiment is reproduced with the packaged Java~17 CLIs:
+{\footnotesize\raggedright
 \begin{itemize}
   \item \texttt{java -jar devops/automation/target/devops-automation.jar corpus-server --port 8090 --seed 42 --words-per-book 400 --vocab-size 2000}
   \item \texttt{java -jar devops/automation/target/devops-automation.jar benchmark --design \{a|b\} --scaling-config 4n --batch-sizes 25,100,250 --incremental-batch-size 20 --freshness-probes 5 --concurrencies 1,8,16 --repetitions 2}
@@ -418,7 +419,7 @@ stop words. Every experiment is reproduced with the packaged Java~17 CLIs:
   \item \texttt{java -jar devops/automation/target/devops-automation.jar verify-discovery --gateway-url http://10.22.146.67:7000 --consul-url http://10.22.146.67:8500}
   \item \texttt{java -jar devops/monitor/target/devops-monitor.jar resource-sampler --host-label node\{1..4\} --containers design-\{a|b\}-worker-\{1..4\}}
 \end{itemize}
-
+}
 \subsection*{Limitations: physical scaling scope (\texttt{4n}) and multi-topology (\texttt{2n}/\texttt{3n}/\texttt{4n}) design}
 A strict methodological boundary applies to the scaling claims in this report: \textbf{the physical
 laboratory campaign under \texttt{results/runs/} covers a single physical cluster topology

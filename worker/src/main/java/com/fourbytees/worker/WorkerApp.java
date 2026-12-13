@@ -3,7 +3,6 @@ package com.fourbytees.worker;
 import com.fourbytees.common.constants.SystemConstants;
 import com.fourbytees.common.jms.JmsSupplier;
 import com.fourbytees.common.model.CrawlTask;
-import com.fourbytees.common.model.DocumentRecord;
 import com.fourbytees.common.model.LedgerEntry;
 import com.fourbytees.common.node.NodeIdentity;
 import com.fourbytees.common.node.TaskLedger;

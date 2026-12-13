@@ -43,16 +43,19 @@ export function BookCard({ book, rank, onSelect }: BookCardProps) {
         <button
           type="button"
           onClick={() => onSelect(book.book_id)}
-          className="text-left focus:outline-none"
+          className="rounded-md text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
         >
-          <h3 className="line-clamp-2 text-base font-semibold leading-snug text-slate-900 transition group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-300">
+          <h3
+            title={title}
+            className="line-clamp-2 break-words text-base font-semibold leading-snug text-slate-900 transition group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-300"
+          >
             {title}
           </h3>
         </button>
 
         <p className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
           <User className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-          <span className="truncate">{author}</span>
+          <span title={author} className="truncate">{author}</span>
         </p>
       </div>
 
@@ -63,7 +66,8 @@ export function BookCard({ book, rank, onSelect }: BookCardProps) {
         <button
           type="button"
           onClick={() => onSelect(book.book_id)}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+          aria-label={`Inspect ${title}`}
+          className="inline-flex items-center gap-1 rounded-md text-xs font-semibold text-indigo-600 transition hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
         >
           Inspect
           <ArrowUpRight className="h-3.5 w-3.5" />

@@ -112,12 +112,12 @@ export function BookDetailModal({ bookId, onClose, onTrace }: BookDetailModalPro
           {book && (
             <>
               <div>
-                <h3 className="text-xl font-bold leading-snug text-slate-900 dark:text-white">
+                <h3 className="break-words text-xl font-bold leading-snug text-slate-900 dark:text-white">
                   {book.title ?? `Untitled Book #${book.book_id}`}
                 </h3>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
-                  <User className="h-4 w-4 text-slate-400" />
-                  {book.author ?? 'Unknown author'}
+                <p className="mt-1 flex items-center gap-1.5 break-words text-sm text-slate-600 dark:text-slate-300">
+                  <User className="h-4 w-4 shrink-0 text-slate-400" />
+                  <span>{book.author ?? 'Unknown author'}</span>
                 </p>
               </div>
 
@@ -172,11 +172,11 @@ export function BookDetailModal({ bookId, onClose, onTrace }: BookDetailModalPro
                 Response Attribution Headers
               </div>
               <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
-                <div>
+                <div className="min-w-0 truncate" title={meta.workerId ?? undefined}>
                   <span className="text-slate-400">X-Worker-Id: </span>
                   <span className="text-slate-800 dark:text-slate-200">{meta.workerId ?? '—'}</span>
                 </div>
-                <div>
+                <div className="min-w-0 truncate" title={meta.nodeHost ?? undefined}>
                   <span className="text-slate-400">X-Node-Host: </span>
                   <span className="text-slate-800 dark:text-slate-200">{meta.nodeHost ?? '—'}</span>
                 </div>

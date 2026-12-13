@@ -54,7 +54,8 @@ export function HeaderBar({
           <button
             type="button"
             onClick={onResetWorkspace}
-            className="group flex items-center gap-2.5 text-left focus:outline-none"
+            aria-label="Reset search workspace"
+            className="group flex items-center gap-2.5 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0B101B]"
             title="Reset search workspace"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-sm transition-transform group-hover:scale-105">

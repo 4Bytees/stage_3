@@ -6,7 +6,6 @@ import com.fourbytees.common.spi.IndexBackend;
 import com.fourbytees.common.spi.IndexBackendFactory;
 import com.fourbytees.common.spi.IndexWriter;
 import com.fourbytees.common.spi.SearchBackend;
-import com.fourbytees.common.spi.SnapshotSupport;
 
 import java.nio.file.Path;
 import java.util.Optional;

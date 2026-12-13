@@ -11,14 +11,15 @@
 
 A distributed full-text book search engine comparing two index architectures (**Design A**: local versioned SQLite snapshots vs. **Design B**: partitioned Hazelcast in-memory index) behind a unified, role-configurable Java 17 worker runtime, dynamic Consul + Nginx service discovery, and a React/TypeScript search console.
 
-**Repository:** `https://github.com/4Bytees/stage_3` · **Group:** 4Bytees (ULPGC)
+**Repository:** [https://github.com/4Bytees/stage_3](https://github.com/4Bytees/stage_3) · **Group:** 4Bytees (ULPGC)
 
 ---
 
 ## Demonstration Video
 
 > [!IMPORTANT]
-> **Video Title:** `[Stage 3] Search Engine Project - 4Bytees (ULPGC)`  
+> **Video Title:** `[Stage 3] Search Engine Project - 4Bytees (ULPGC)`
+>
 > **Watch on YouTube:** [`[Stage 3] Search Engine Project - 4Bytees (ULPGC)`](https://youtu.be/Mgfg1BRBKtE)
 
 **Video Chapters (`06:03`)** *(aligned with the timestamp anchors in [`report/main.tex`](report/main.tex))*:
