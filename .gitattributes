@@ -1,10 +1,6 @@
-# Exclude academic report and benchmark artifacts from GitHub language stats
 *.tex linguist-documentation
 report/* linguist-documentation
 report/generated/* linguist-generated=true
-results/** linguist-vendored
-
-# Exclude minimal frontend config/entry files
-webapp/eslint.config.js linguist-detectable=false
-webapp/postcss.config.js linguist-detectable=false
-webapp/index.html linguist-detectable=false
+results/* linguist-vendored
+webapp/*.js linguist-vendored
+webapp/*.html linguist-vendored
